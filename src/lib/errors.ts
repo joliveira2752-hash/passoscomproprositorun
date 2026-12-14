@@ -33,6 +33,9 @@ export function translateError(error: unknown): string {
     case 'PGRST301':
     case 'PGRST302':
       return 'Sua sessão expirou. Entre novamente.'
+    case 'PGRST202':
+    case '42883':
+      return 'O banco ainda não tem esta função. Rode o arquivo supabase/atualizar_0012_a_0014.sql no SQL Editor do Supabase e recarregue a página.'
     case '23505':
       return 'Este registro já existe.'
     case '23503':
