@@ -4279,11 +4279,12 @@ grant execute on function public.get_member_dashboard()                     to a
 -- =============================================================================
 
 alter table public.posts add column if not exists photo_consent_confirmed boolean not null default false;
+alter table public.posts drop constraint if exists posts_public_image_needs_consent;
 alter table public.posts add constraint posts_public_image_needs_consent
   check (not (visibility = 'public' and image_path is not null) or photo_consent_confirmed);
 
-create unique index content_reports_open_post_uidx    on public.content_reports (reported_by, post_id)    where status = 'open' and post_id is not null;
-create unique index content_reports_open_comment_uidx on public.content_reports (reported_by, comment_id) where status = 'open' and comment_id is not null;
+create unique index if not exists content_reports_open_post_uidx    on public.content_reports (reported_by, post_id)    where status = 'open' and post_id is not null;
+create unique index if not exists content_reports_open_comment_uidx on public.content_reports (reported_by, comment_id) where status = 'open' and comment_id is not null;
 
 -- -----------------------------------------------------------------------------
 -- Guardas de publicações
@@ -4308,6 +4309,7 @@ begin
   return new;
 end;
 $$;
+drop trigger if exists posts_media_guard on public.posts;
 create trigger posts_media_guard before insert or update on public.posts
   for each row execute function public.posts_media_guard();
 
@@ -4323,6 +4325,7 @@ begin
   return new;
 end;
 $$;
+drop trigger if exists posts_moderation_guard on public.posts;
 create trigger posts_moderation_guard before update on public.posts
   for each row execute function public.posts_moderation_guard();
 
@@ -4339,6 +4342,7 @@ begin
   return null;
 end;
 $$;
+drop trigger if exists content_reports_notify on public.content_reports;
 create trigger content_reports_notify after insert on public.content_reports
   for each row execute function public.content_reports_notify();
 
@@ -4362,6 +4366,7 @@ begin
   return null;
 end;
 $$;
+drop trigger if exists member_achievements_post on public.member_achievements;
 create trigger member_achievements_post after insert on public.member_achievements
   for each row execute function public.member_achievements_post();
 
@@ -4389,6 +4394,7 @@ begin
   return new;
 end;
 $$;
+drop trigger if exists gallery_photos_guard on public.gallery_photos;
 create trigger gallery_photos_guard before insert or update on public.gallery_photos
   for each row execute function public.gallery_photos_guard();
 
