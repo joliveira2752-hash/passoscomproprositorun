@@ -105,3 +105,9 @@ select cron.schedule('lembretes-de-evento', '*/15 * * * *', $$ select public.sen
 
 Sem isso o sistema continua funcionando; apenas não envia o lembrete (a interface não promete lembretes).
 Cancelamento, alteração de evento e presença registrada notificam sem depender do cron.
+
+Para encerrar automaticamente os desafios cujo prazo acabou (opcional; o botão "Encerrar desafio" funciona sem isso):
+
+```sql
+select cron.schedule('encerrar-desafios', '10 3 * * *', $$ select public.finish_due_challenges(); $$);
+```

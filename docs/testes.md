@@ -83,3 +83,18 @@ Checklist com Supabase real:
 - [ ] Após o início: lista de chamada, busca, marcar quem não confirmou, "Marcar todos os confirmados"
 - [ ] Presença marcada aparece no ranking de presenças e no painel; ausente não pontua
 - [ ] Ativar o pg_cron (ver `docs/instalacao.md`) e conferir o lembrete 24 h antes
+
+## Fase 5 — Desafios e conquistas
+
+Automatizado: `npm run db:test` (0005: conquistas por km, correção que reduz total, revogação, ciclo do desafio,
+progresso coletivo/individual/inscrição, encerramento, privilégios), `npm test` (31), `npm run build`.
+Interface conferida em 390×844 com o Supabase simulado.
+
+Checklist com Supabase real:
+- [ ] Criar desafio (rascunho) → integrantes não veem; publicar → todos recebem notificação
+- [ ] Desafio coletivo: soma de todos; desafio com inscrição: só inscritos; atividade pendente não conta
+- [ ] Progresso e gráfico diário mudam ao aprovar uma atividade
+- [ ] Encerrar → quem atingiu a meta é notificado e ganha "Desafio concluído"
+- [ ] Aprovar 5 km acumulados → "Primeiros 5 km" + notificação; corrigir para menos não remove
+- [ ] Revogar conquista com motivo → aparece na auditoria e não volta sozinha
+- [ ] Agendar `finish_due_challenges()` no pg_cron (ver `docs/instalacao.md`)

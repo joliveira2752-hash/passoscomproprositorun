@@ -102,3 +102,17 @@ suspender ou apagar o último).
 | `send_event_reminders`, `apply_attendance` | — | internas (sem EXECUTE para o navegador) |
 
 Notificações automáticas: evento cancelado, evento alterado (data/horário/local), presença registrada e lembrete 24 h antes.
+
+## Funções RPC da Fase 5 (desafios e conquistas)
+
+| Função | Quem | Regra |
+|---|---|---|
+| CRUD de `challenges` (direto, RLS) | `challenges.manage` | rascunho invisível aos integrantes; ativo/encerrado não é excluído; encerrado/cancelado é imutável; tipo de meta, data inicial e inscrição não mudam depois de publicado; `finished` só pela função |
+| inscrição (`challenge_participants`) | aprovado | só em desafio ativo que exige inscrição; `member_id` sempre o do usuário; só sai enquanto ativo e sem ter concluído |
+| `list_challenges`, `get_challenge_progress` | aprovado | progresso calculado; lista de participantes respeita `show_in_ranking` |
+| `finish_challenge` | `challenges.manage` | fecha o resultado, marca quem concluiu, notifica e avalia conquistas |
+| `get_my_achievements` | aprovado | progresso até cada conquista |
+| `list_achievement_holders`, `revoke_achievement` | `challenges.manage` | revogação exige motivo e é auditada |
+| `evaluate_achievements`, `close_challenge`, `finish_due_challenges` | — | internas (sem EXECUTE para o navegador) |
+
+`evaluate_achievements` roda por gatilho quando uma atividade é aprovada/corrigida, quando uma presença é marcada e ao encerrar um desafio.

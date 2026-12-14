@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { LIMITS } from './constants'
-import { appTodayISO, parseDecimal } from './format'
+import { appTodayISO, parseDecimal, parseSignedDecimal } from './format'
 
 /** Limites idênticos aos do banco (CHECK) — seção 18. */
 const phone = z
@@ -104,10 +104,10 @@ export type ActivityFormInput = z.input<ReturnType<typeof createActivitySchema>>
 export type ActivityFormValues = z.output<ReturnType<typeof createActivitySchema>>
 
 // ---- Eventos ---------------------------------------------------------------------
-const optionalNumber = (label: string, min: number, max: number, decimals: number) =>
+const optionalNumber = (label: string, min: number, max: number, decimals: number, signed = false) =>
   z.string().trim().superRefine((v, ctx) => {
     if (v === '') return
-    const n = parseDecimal(v)
+    const n = signed ? parseSignedDecimal(v) : parseDecimal(v)
     if (n === null) ctx.addIssue({ code: 'custom', message: `${label}: informe um número.` })
     else if (n < min || n > max) ctx.addIssue({ code: 'custom', message: `${label}: entre ${min} e ${max}.` })
     else if (Math.abs(n * 10 ** decimals - Math.round(n * 10 ** decimals)) > 1e-6)
@@ -123,8 +123,8 @@ export const eventSchema = z
     endsAt: z.string(),
     location: z.string().trim().min(2, 'Informe o local.').max(160),
     address: z.string().trim().max(300),
-    latitude: optionalNumber('Latitude', -90, 90, 6),
-    longitude: optionalNumber('Longitude', -180, 180, 6),
+    latitude: optionalNumber('Latitude', -90, 90, 6, true),
+    longitude: optionalNumber('Longitude', -180, 180, 6, true),
     plannedDistance: optionalNumber('Distância', 0.01, 300, 2),
     eventType: z.enum(['group_training', 'long_run', 'street_race', 'social', 'other']),
     capacity: z.string().trim().regex(/^\d{0,5}$/, 'Use apenas números.'),
@@ -139,3 +139,35 @@ export const eventSchema = z
       ctx.addIssue({ code: 'custom', path: ['latitude'], message: 'Informe latitude e longitude juntas.' })
   })
 export type EventFormValues = z.infer<typeof eventSchema>
+
+// ---- Desafios e conquistas ------------------------------------------------------------
+export const challengeSchema = z
+  .object({
+    title: z.string().trim().min(3, 'Informe o título (mínimo de 3 caracteres).').max(120),
+    description: z.string().trim().max(4000, 'Máximo de 4000 caracteres.'),
+    goalType: z.enum(['collective_km', 'individual_km', 'activity_count', 'attendance_count']),
+    goalValue: z.string().trim().min(1, 'Informe a meta.'),
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe a data inicial.'),
+    endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe a data final.'),
+    requiresEnrollment: z.boolean(),
+  })
+  .superRefine((v, ctx) => {
+    const n = parseDecimal(v.goalValue)
+    if (n === null || n <= 0) ctx.addIssue({ code: 'custom', path: ['goalValue'], message: 'A meta deve ser um número maior que zero.' })
+    else if (n > 1_000_000) ctx.addIssue({ code: 'custom', path: ['goalValue'], message: 'Meta muito alta.' })
+    else if (v.goalType !== 'collective_km' && v.goalType !== 'individual_km' && !Number.isInteger(n))
+      ctx.addIssue({ code: 'custom', path: ['goalValue'], message: 'Use um número inteiro para esta meta.' })
+    if (v.startDate && v.endDate && v.endDate < v.startDate)
+      ctx.addIssue({ code: 'custom', path: ['endDate'], message: 'A data final deve ser igual ou posterior à inicial.' })
+  })
+export type ChallengeFormValues = z.infer<typeof challengeSchema>
+
+export const achievementSchema = z.object({
+  title: z.string().trim().min(2, 'Informe o título.').max(80),
+  description: z.string().trim().max(300, 'Máximo de 300 caracteres.'),
+  achievementType: z.enum(['total_km', 'activity_count', 'attendance_count', 'challenge_completed']),
+  threshold: z.string().trim().min(1, 'Informe o valor.').refine((v) => { const n = parseDecimal(v); return n !== null && n > 0 }, 'Informe um número maior que zero.'),
+  sortOrder: z.string().trim().regex(/^-?\d{1,4}$/, 'Use um número inteiro.'),
+  isActive: z.boolean(),
+})
+export type AchievementFormValues = z.infer<typeof achievementSchema>

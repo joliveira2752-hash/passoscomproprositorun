@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { CalendarDays, EyeOff, Trophy } from 'lucide-react'
-import { Badge, ButtonLink, Card, CardHeader, EmptyState, ErrorState, PageHeader, Skeleton, Stat } from '@/components/ui'
+import { ButtonLink, Card, CardHeader, EmptyState, ErrorState, PageHeader, Skeleton, Stat } from '@/components/ui'
+import { Link } from 'react-router-dom'
+import { ProgressBar } from '@/components/ProgressBar'
 import { MemberAvatar } from '@/components/MemberAvatar'
 import { useAuth } from '@/hooks/useAuth'
 import { translateError } from '@/lib/errors'
@@ -24,10 +26,11 @@ export function MemberDashboardPage() {
         <PageHeader title={`Olá, ${firstName(profile?.full_name)}!`} description="Seu resumo na Passos com Propósito." />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <ButtonLink to="/app/registrar" size="lg" className="w-full">Registrar corrida</ButtonLink>
         <ButtonLink to="/app/agenda" size="lg" variant="outline" className="w-full">Confirmar presença</ButtonLink>
         <ButtonLink to="/app/ranking" size="lg" variant="outline" className="w-full">Ver ranking</ButtonLink>
+        <ButtonLink to="/app/desafios" size="lg" variant="outline" className="w-full">Ver desafios</ButtonLink>
       </div>
 
       {q.isLoading && <Skeleton className="h-48" />}
@@ -111,7 +114,18 @@ export function MemberDashboardPage() {
           </div>
 
           <Card>
-            <CardHeader title="Conquistas" action={<Badge>{d.achievements_total}</Badge>} />
+            <CardHeader title="Desafios ativos" action={<Link to="/app/desafios" className="text-sm text-gold underline">Ver todos</Link>} />
+            {d.challenges.length === 0 ? <p className="text-muted">Nenhum desafio ativo no momento.</p> : (
+              <ul className="space-y-3">{d.challenges.map((c) => (
+                <li key={c.id}><div className="mb-1 flex justify-between text-sm"><span>{c.title}</span>
+                  <span className="tabular text-muted">{formatNumber(c.progress, 1)} / {formatNumber(c.goal, 0)} {c.unit}</span></div>
+                  <ProgressBar percent={(c.progress / c.goal) * 100} label={`Progresso em ${c.title}`} /></li>
+              ))}</ul>
+            )}
+          </Card>
+
+          <Card>
+            <CardHeader title="Conquistas" action={<Link to="/app/conquistas" className="text-sm text-gold underline">Ver todas ({d.achievements_total})</Link>} />
             {d.achievements_recent.length === 0 ? (
               <EmptyState title="Nenhuma conquista ainda" description="Elas aparecem aqui assim que forem desbloqueadas." />
             ) : (

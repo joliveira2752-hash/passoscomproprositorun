@@ -1137,10 +1137,13 @@ export type Database = {
       correct_activity: { Args: { p_activity_id: string; p_reason: string; p_activity_date?: string; p_distance_km?: number; p_duration_seconds?: number; p_activity_type?: string; p_notes?: string }; Returns: undefined }
       create_activity: { Args: { p_client_request_id: string; p_activity_date: string; p_distance_km: number; p_duration_seconds: number; p_activity_type: string; p_member_id?: string; p_event_id?: string; p_notes?: string; p_image_path?: string; p_confirm_duplicate?: boolean; p_approve?: boolean }; Returns: Json }
       current_app_role: { Args: never; Returns: string }
+      finish_challenge: { Args: { p_id: string }; Returns: number }
       get_activity_revisions: { Args: { p_activity_id: string }; Returns: { id: string | null; previous_values: Json | null; new_values: Json | null; reason: string | null; changed_by_name: string | null; changed_at: string | null }[] }
+      get_challenge_progress: { Args: { p_id: string }; Returns: Json }
       get_event_attendees: { Args: { p_event_id: string }; Returns: { id: string | null; full_name: string | null; avatar_path: string | null }[] }
       get_event_roster: { Args: { p_event_id: string; p_search?: string }; Returns: { member_id: string | null; full_name: string | null; avatar_path: string | null; confirmation_status: string | null; attendance_status: string | null; in_roster: boolean | null }[] }
       get_member_dashboard: { Args: never; Returns: Json }
+      get_my_achievements: { Args: never; Returns: { id: string | null; title: string | null; description: string | null; achievement_type: string | null; threshold: number | null; current_value: number | null; unlocked_at: string | null }[] }
       get_my_permissions: { Args: never; Returns: string[] }
       get_my_profile: { Args: never; Returns: Database["public"]["Tables"]["profiles"]["Row"][] }
       get_public_settings: { Args: never; Returns: Json }
@@ -1151,7 +1154,9 @@ export type Database = {
       is_approved: { Args: never; Returns: boolean }
       is_client_request: { Args: never; Returns: boolean }
       is_public_profile: { Args: { p_user_id: string }; Returns: boolean }
+      list_achievement_holders: { Args: { p_achievement_id: string }; Returns: { member_id: string | null; full_name: string | null; avatar_path: string | null; unlocked_at: string | null; revoked_at: string | null; revoked_reason: string | null }[] }
       list_audit_logs: { Args: { p_actor?: string; p_action?: string; p_entity_type?: string; p_from?: string; p_to?: string; p_limit?: number; p_offset?: number }; Returns: { id: string | null; actor_id: string | null; actor_name: string | null; action: string | null; entity_type: string | null; entity_id: string | null; entity_name: string | null; details: Json | null; created_at: string | null; total_count: number | null }[] }
+      list_challenges: { Args: { p_status?: string }; Returns: { id: string | null; title: string | null; description: string | null; goal_type: string | null; goal_value: number | null; start_date: string | null; end_date: string | null; requires_enrollment: boolean | null; status: string | null; participants_count: number | null; progress: number | null; percent: number | null; days_left: number | null; joined: boolean | null }[] }
       list_events: { Args: { p_scope?: string; p_limit?: number; p_offset?: number }; Returns: { id: string | null; title: string | null; description: string | null; instructions: string | null; starts_at: string | null; ends_at: string | null; location: string | null; address: string | null; latitude: number | null; longitude: number | null; planned_distance_km: number | null; event_type: string | null; capacity: number | null; visibility: string | null; organizer_name: string | null; status: string | null; cancel_reason: string | null; confirmed_count: number | null; my_confirmation: string | null; my_attendance: string | null; total_count: number | null }[] }
       mark_attendance: { Args: { p_event_id: string; p_member_id: string; p_status: string }; Returns: undefined }
       mark_confirmed_present: { Args: { p_event_id: string }; Returns: number }
@@ -1160,6 +1165,7 @@ export type Database = {
       reapply_membership: { Args: { p_message?: string }; Returns: undefined }
       reject_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
       review_activity: { Args: { p_activity_id: string; p_approve: boolean; p_reason?: string }; Returns: undefined }
+      revoke_achievement: { Args: { p_member_id: string; p_achievement_id: string; p_reason: string }; Returns: undefined }
       revoke_permission: { Args: { p_user_id: string; p_permission: string }; Returns: undefined }
       role_rank: { Args: { p_role: string }; Returns: number }
       search_members_for_activity: { Args: { p_search?: string }; Returns: { id: string | null; full_name: string | null; avatar_path: string | null }[] }

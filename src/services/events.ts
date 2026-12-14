@@ -1,5 +1,5 @@
 import { requireSupabase } from '@/lib/supabase'
-import { localInputToISO, parseDecimal } from '@/lib/format'
+import { localInputToISO, parseDecimal, parseSignedDecimal } from '@/lib/format'
 import type { Functions } from '@/types/database.types'
 import type { EventFormValues } from '@/lib/schemas'
 import type { Page } from './members'
@@ -43,8 +43,8 @@ function toRow(v: EventFormValues) {
     ends_at: v.endsAt ? localInputToISO(v.endsAt) : null,
     location: v.location,
     address: v.address || null,
-    latitude: v.latitude ? parseDecimal(v.latitude) : null,
-    longitude: v.longitude ? parseDecimal(v.longitude) : null,
+    latitude: v.latitude ? parseSignedDecimal(v.latitude) : null,
+    longitude: v.longitude ? parseSignedDecimal(v.longitude) : null,
     planned_distance_km: v.plannedDistance ? parseDecimal(v.plannedDistance) : null,
     event_type: v.eventType,
     capacity: v.capacity ? Number(v.capacity) : null,

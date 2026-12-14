@@ -60,3 +60,12 @@ contradição, vale a opção mais restritiva em segurança).
 18. **Imagem do evento**: não incluída nesta fase (a imagem de evento público depende da galeria/site público, Fases 6–7).
 19. **Responsável do evento**: preenchido com quem cria; seleção de outro responsável fica para a Fase 7 (configurações).
 20. **Visibilidade "público"**: já gravada no evento; a exibição no site público (sem login) entra na Fase 7 via função própria, sem dados pessoais.
+
+21. **Quilômetros e atividades dos desafios/conquistas** usam os mesmos tipos do ranking (`app_settings.ranking_activity_types`).
+22. **Conclusão do desafio**: individual = atingiu a meta; coletivo = meta total atingida e a pessoa contribuiu com algo.
+    Desafio sem inscrição vale para todos os aprovados; o resultado é calculado ao encerrar.
+23. **Conquistas**: nunca são removidas por correção posterior; revogada manualmente não é reconcedida. A publicação
+    automática no mural ao desbloquear fica para a Fase 6 (depende do mural) e só para perfil público.
+24. **Aviso de meta coletiva atingida** (`challenge_goal_reached`) não é enviado nesta fase; a conclusão notifica ao encerrar.
+25. **Coordenadas** aceitam sinal e não tratam o ponto como separador de milhar (`parseSignedDecimal`) — corrige erro da Fase 4,
+    que recusava latitudes negativas no formulário de evento.

@@ -36,6 +36,14 @@ export function parseDecimal(input: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+/** Coordenadas e valores com sinal: "-12,543" ou "-12.543" → -12.543 (sem tratar ponto como milhar). */
+export function parseSignedDecimal(input: string): number | null {
+  const normalized = input.trim().replace(/\s/g, '').replace(',', '.')
+  if (!/^-?\d+(\.\d+)?$/.test(normalized)) return null
+  const n = Number(normalized)
+  return Number.isFinite(n) ? n : null
+}
+
 /** Segundos → "1:02:05" ou "42:10" */
 export function formatDuration(totalSeconds: number): string {
   const s = Math.max(0, Math.round(totalSeconds))
