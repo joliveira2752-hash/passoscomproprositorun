@@ -56,3 +56,23 @@ pelas guardas de rota na Fase 2 (sem permissão → página 403).
   colunas de conteúdo (nunca status, origem, autor).
 - Notificações: o usuário só altera `read_at`.
 - Autoria (`created_by`, `uploaded_by`, `author_id`, `reported_by`) sempre definida pelo servidor.
+
+## Funções RPC da Fase 2
+
+| Função | Quem pode | Regras principais |
+|---|---|---|
+| `approve_member(user)` | `members.approve` | só pendentes; não na própria conta; notifica e audita |
+| `reject_member(user, motivo)` | `members.approve` | motivo 3–500 caracteres, visível ao usuário |
+| `suspend_member(user, motivo)` | `members.manage` | só aprovados; nunca o owner; ator precisa estar acima do alvo na hierarquia |
+| `reactivate_member(user)` | `members.manage` | só suspensos; hierarquia |
+| `set_member_role(user, papel)` | admin+ | member/organizer/admin; só o **owner** cria ou remove admins; nunca altera o próprio papel nem o do owner; ao sair de organizer as permissões individuais são removidas |
+| `grant_permission` / `revoke_permission` | admin+ | só a organizers aprovados; lista fechada; nunca a si mesmo |
+| `transfer_ownership(user, nome)` | owner | destino = admin aprovado; confirmação digitando o nome; o owner anterior vira admin |
+| `reapply_membership(msg)` | o próprio recusado | exige `allow_reapply`; no máximo uma pendente |
+| `accept_terms()` | logado | grava a versão atual dos termos |
+| `admin_list_membership_requests` / `admin_list_members` / `admin_get_member` | `members.approve` ou `members.manage` | busca, filtro, ordenação e paginação no servidor; é a única via para ler e-mail/telefone de outras pessoas |
+| `admin_list_staff` | admin+ | equipe com permissões |
+| `list_audit_logs` / `audit_filter_options` | admin+ | **owner** vê tudo; admin só as próprias ações (forçado no banco) |
+
+Regra extra: **sempre existe pelo menos um owner aprovado** (gatilho em `profiles`: não é possível rebaixar,
+suspender ou apagar o último).

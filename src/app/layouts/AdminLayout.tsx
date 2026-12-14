@@ -3,15 +3,19 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { ArrowLeft, Menu, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { BrandLink } from '@/components/Brand'
 import { ConnectionBanner } from '@/components/ConnectionBanner'
+import { NotificationBell } from '@/components/NotificationBell'
+import { SignOutButton } from '@/components/SignOutButton'
+import { usePermissions } from '@/hooks/usePermissions'
 import { adminNav } from '@/app/navigation'
 import { useOverlay } from '@/hooks/useOverlay'
 import { useUiPreference } from '@/hooks/useUiPreference'
 import { cn } from '@/lib/cn'
 
 function AdminNavList({ collapsed = false }: { collapsed?: boolean }) {
+  const { canAccess } = usePermissions()
   return (
     <ul className="space-y-0.5">
-      {adminNav.map(({ to, label, icon: Icon, end }) => (
+      {adminNav.filter((item) => canAccess(item.access)).map(({ to, label, icon: Icon, end }) => (
         <li key={to}>
           <NavLink
             to={to}
@@ -78,9 +82,13 @@ export function AdminLayout() {
             </button>
             <span className="font-display text-base font-semibold uppercase tracking-display lg:hidden">Painel</span>
           </div>
-          <Link to="/app" className="flex min-h-touch items-center gap-1.5 text-sm text-muted hover:text-text">
-            <ArrowLeft className="h-4 w-4" aria-hidden /> Área do integrante
-          </Link>
+          <div className="flex items-center gap-1">
+            <NotificationBell />
+            <Link to="/app" className="flex min-h-touch items-center gap-1.5 px-2 text-sm text-muted hover:text-text">
+              <ArrowLeft className="h-4 w-4" aria-hidden /> <span className="hidden sm:inline">Área do integrante</span><span className="sm:hidden">Área</span>
+            </Link>
+            <SignOutButton className="hidden sm:flex" />
+          </div>
         </header>
         <main id="conteudo" className="container-page flex-1 py-6 lg:px-8 lg:py-10">
           <Outlet />
@@ -100,6 +108,7 @@ export function AdminLayout() {
             </div>
             <nav aria-label="Painel administrativo" className="safe-bottom flex-1 overflow-y-auto p-3">
               <AdminNavList />
+              <SignOutButton className="mt-2 w-full" />
             </nav>
           </div>
         </div>

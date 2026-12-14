@@ -26,3 +26,30 @@
 ### A verificar com um projeto Supabase real (fases seguintes)
 - URL de arquivo privado não abre sem assinatura (comportamento do serviço de Storage).
 - Roteiro funcional completo (seção 23) — preenchido a cada fase.
+
+## Fase 2 — Autenticação e aprovação
+
+### Critérios de pronto
+| Critério | Resultado |
+|---|---|
+| Fluxo pending → approved/rejected/suspended ponta a ponta | ✅ no banco (testes SQL com as funções reais); ✅ na interface (navegador real, backend simulado). ⏳ **Falta rodar com um projeto Supabase real e contas reais** (e-mail de confirmação, senha) — veja o roteiro abaixo |
+| Testes SQL | ✅ `supabase/tests/0002_aprovacao_papeis.sql` (aprovação, recusa com motivo, nova solicitação, suspensão/reativação, hierarquia, papéis, permissões, transferência de owner, "sempre um owner", auditoria por papel, privilégios de execução) |
+| Testes unitários | ✅ formulários (Zod), formatadores, erros |
+| Build e tipos | ✅ |
+
+### Interface (Chromium 390×844, respostas do backend simuladas)
+Visitante em `/app` e `/admin` → `/entrar` · validação do cadastro e máscara de telefone · pendente → "Solicitação em análise" e bloqueado em `/app` ·
+rejeitado vê o motivo e "Solicitar novamente" chama `reapply_membership` · suspenso vê motivo e contato · aprovado entra em `/app` ·
+member em `/admin` → 403 · contador de notificações · nova versão dos termos pede novo aceite · organizer com 1 permissão vê só 3 itens no menu e leva 403 em Auditoria/Administradores digitando a URL ·
+owner vê os 13 itens · sair limpa a sessão e `/app` volta a pedir login.
+
+### Roteiro com Supabase real (marcar ao executar)
+- [ ] Cadastro → e-mail de confirmação chega e o link volta para `/entrar`
+- [ ] Login → "Solicitação em análise"; quem tem `members.approve` recebe o sino
+- [ ] Aprovar → usuário recebe notificação e acessa `/app`
+- [ ] Recusar com motivo → usuário vê o motivo; "Solicitar novamente" cria nova solicitação
+- [ ] Suspender → usuário perde acesso e vê o motivo; Reativar → volta
+- [ ] Recuperação de senha → e-mail → `/nova-senha` → entra com a nova senha
+- [ ] Promover organizer, ligar/desligar permissões, conferir 403 nas telas sem permissão
+- [ ] Transferir owner (digitando o nome) e conferir a auditoria
+- [ ] Trocar versão dos termos em `app_settings` e conferir o novo aceite

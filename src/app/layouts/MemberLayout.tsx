@@ -1,8 +1,12 @@
 import { useCallback, useState } from 'react'
 import { Link, NavLink, Outlet } from 'react-router-dom'
-import { Bell, MoreHorizontal, X } from 'lucide-react'
+import { MoreHorizontal, ShieldCheck, X } from 'lucide-react'
 import { BrandLink } from '@/components/Brand'
 import { ConnectionBanner } from '@/components/ConnectionBanner'
+import { NotificationBell } from '@/components/NotificationBell'
+import { SignOutButton } from '@/components/SignOutButton'
+import { usePermissions } from '@/hooks/usePermissions'
+import { useUnreadNotifications } from '@/hooks/useUnreadNotifications'
 import { memberBottomNav, memberNav } from '@/app/navigation'
 import { useOverlay } from '@/hooks/useOverlay'
 import { cn } from '@/lib/cn'
@@ -14,6 +18,8 @@ export function MemberLayout() {
   const [moreOpen, setMoreOpen] = useState(false)
   const closeMore = useCallback(() => setMoreOpen(false), [])
   useOverlay(moreOpen, closeMore)
+  const { isStaff } = usePermissions()
+  const unread = useUnreadNotifications()
 
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[260px_1fr]">
@@ -33,11 +39,20 @@ export function MemberLayout() {
             >
               {Icon && <Icon className="h-[18px] w-[18px]" aria-hidden />}
               {label}
+              {to === '/app/notificacoes' && unread > 0 && (
+                <span className="tabular ml-auto rounded-full bg-gold px-2 text-xs font-bold text-bg">{unread > 99 ? '99+' : unread}</span>
+              )}
             </NavLink>
           ))}
         </nav>
         <div className="border-t border-border p-3">
+          {isStaff && (
+            <Link to="/admin" className="flex min-h-touch items-center gap-3 rounded-lg px-3 text-sm font-medium text-gold hover:bg-surface-2">
+              <ShieldCheck className="h-[18px] w-[18px]" aria-hidden />Painel administrativo
+            </Link>
+          )}
           <Link to="/" className="flex min-h-touch items-center rounded-lg px-3 text-sm text-muted hover:text-text">Ver site público</Link>
+          <SignOutButton className="w-full" />
         </div>
       </aside>
 
@@ -47,9 +62,7 @@ export function MemberLayout() {
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-bg/90 px-4 backdrop-blur lg:hidden">
           <BrandLink to="/app" compact />
           <span className="font-display text-base font-semibold uppercase tracking-display">Passos com Propósito</span>
-          <NavLink to="/app/notificacoes" aria-label="Notificações" className="grid min-h-touch min-w-touch place-items-center rounded-lg text-muted hover:text-text">
-            <Bell className="h-5 w-5" aria-hidden />
-          </NavLink>
+          <NotificationBell />
         </header>
 
         <main id="conteudo" className="container-page flex-1 py-6 pb-28 lg:py-10 lg:pb-10">
@@ -118,7 +131,11 @@ export function MemberLayout() {
                 </li>
               ))}
             </ul>
-            <Link to="/" className="mt-3 flex min-h-touch items-center justify-center text-sm text-muted">Ver site público</Link>
+            <div className="mt-3 flex flex-col items-center">
+              {isStaff && <Link to="/admin" className="flex min-h-touch items-center gap-2 text-sm font-medium text-gold"><ShieldCheck className="h-4 w-4" aria-hidden />Painel administrativo</Link>}
+              <Link to="/" className="flex min-h-touch items-center text-sm text-muted">Ver site público</Link>
+              <SignOutButton />
+            </div>
           </div>
         </div>
       )}

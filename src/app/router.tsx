@@ -1,6 +1,9 @@
 import { lazy, Suspense, type ComponentType } from 'react'
 import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router-dom'
 import { PageSkeleton } from '@/components/ui'
+import { RequireAccess, RequireApproved, RequireAuth, RequireStaff } from '@/components/guards'
+import { adminNav } from './navigation'
+import { ForbiddenPage } from '@/pages/StatusPages'
 import { PublicLayout } from './layouts/PublicLayout'
 import { NotFoundPage } from '@/pages/StatusPages'
 import { HomePage } from '@/pages/public/HomePage'
@@ -14,6 +17,18 @@ const pub = () => import('@/pages/public/placeholders')
 const mem = () => import('@/pages/member/placeholders')
 const adm = () => import('@/pages/admin/placeholders')
 
+const auth = () => import('@/pages/auth/LoginPage')
+const signup = () => import('@/pages/auth/SignUpPage')
+const pwd = () => import('@/pages/auth/PasswordPages')
+const status = () => import('@/pages/auth/StatusPage')
+const legal = () => import('@/pages/auth/LegalPages')
+const memNotif = () => import('@/pages/member/NotificationsPage')
+const memProfile = () => import('@/pages/member/ProfilePage')
+const admReq = () => import('@/pages/admin/RequestsPage')
+const admMem = () => import('@/pages/admin/MembersAdminPage')
+const admAdm = () => import('@/pages/admin/AdminsPage')
+const admAudit = () => import('@/pages/admin/AuditPage')
+
 const MemberLayout = lazyNamed(() => import('./layouts/MemberLayout'), 'MemberLayout')
 const AdminLayout = lazyNamed(() => import('./layouts/AdminLayout'), 'AdminLayout')
 
@@ -23,10 +38,13 @@ const P = {
   Gallery: lazyNamed(pub, 'PublicGalleryPage'),
   Achievements: lazyNamed(pub, 'PublicAchievementsPage'),
   Members: lazyNamed(pub, 'PublicMembersPage'),
-  Participate: lazyNamed(pub, 'ParticipatePage'),
-  Login: lazyNamed(pub, 'LoginPage'),
-  Terms: lazyNamed(pub, 'TermsPage'),
-  Privacy: lazyNamed(pub, 'PrivacyPage'),
+  Participate: lazyNamed(signup, 'SignUpPage'),
+  Login: lazyNamed(auth, 'LoginPage'),
+  Forgot: lazyNamed(pwd, 'ForgotPasswordPage'),
+  Reset: lazyNamed(pwd, 'ResetPasswordPage'),
+  Status: lazyNamed(status, 'StatusPage'),
+  Terms: lazyNamed(legal, 'TermsPage'),
+  Privacy: lazyNamed(legal, 'PrivacyPage'),
 }
 const M = {
   Dashboard: lazyNamed(mem, 'MemberDashboardPage'),
@@ -37,14 +55,14 @@ const M = {
   Challenges: lazyNamed(mem, 'MemberChallengesPage'),
   Achievements: lazyNamed(mem, 'MemberAchievementsPage'),
   Wall: lazyNamed(mem, 'WallPage'),
-  Notifications: lazyNamed(mem, 'NotificationsPage'),
-  Profile: lazyNamed(mem, 'ProfilePage'),
+  Notifications: lazyNamed(memNotif, 'NotificationsPage'),
+  Profile: lazyNamed(memProfile, 'ProfilePage'),
 }
 const A = {
   Dashboard: lazyNamed(adm, 'AdminDashboardPage'),
-  Requests: lazyNamed(adm, 'RequestsPage'),
-  Members: lazyNamed(adm, 'MembersAdminPage'),
-  Admins: lazyNamed(adm, 'AdminsPage'),
+  Requests: lazyNamed(admReq, 'RequestsPage'),
+  Members: lazyNamed(admMem, 'MembersAdminPage'),
+  Admins: lazyNamed(admAdm, 'AdminsPage'),
   Events: lazyNamed(adm, 'EventsAdminPage'),
   Activities: lazyNamed(adm, 'ActivitiesAdminPage'),
   Challenges: lazyNamed(adm, 'ChallengesAdminPage'),
@@ -52,7 +70,7 @@ const A = {
   Ranking: lazyNamed(adm, 'RankingAdminPage'),
   Gallery: lazyNamed(adm, 'GalleryAdminPage'),
   Posts: lazyNamed(adm, 'PostsAdminPage'),
-  Audit: lazyNamed(adm, 'AuditPage'),
+  Audit: lazyNamed(admAudit, 'AuditPage'),
   Settings: lazyNamed(adm, 'SettingsPage'),
 }
 
@@ -73,10 +91,17 @@ function Root() {
   )
 }
 
+/** Página do admin protegida pela regra da navegação (papel/permissão) → 403 se negada. */
+function adminPage(path: string, C: ComponentType) {
+  const item = adminNav.find((n) => n.to === path)
+  const page = <Page C={C} />
+  return item ? <RequireAccess access={item.access}>{page}</RequireAccess> : page
+}
+
 /*
- * Guardas de rota (seção 4) — implementadas na Fase 2:
- *  /app   exige sessão + membership_status = 'approved'
- *  /admin exige papel organizer+ e a permissão de cada página (403 caso contrário)
+ * Guardas de rota (seção 4):
+ *  /app   exige sessão + membership_status = 'approved' (senão /status)
+ *  /admin exige papel organizer+ e a regra de cada página (senão 403)
  */
 export const router = createBrowserRouter([
   {
@@ -94,46 +119,65 @@ export const router = createBrowserRouter([
           { path: 'integrantes', element: <Page C={P.Members} /> },
           { path: 'participar', element: <Page C={P.Participate} /> },
           { path: 'entrar', element: <Page C={P.Login} /> },
+          { path: 'recuperar-senha', element: <Page C={P.Forgot} /> },
+          { path: 'nova-senha', element: <Page C={P.Reset} /> },
           { path: 'termos', element: <Page C={P.Terms} /> },
           { path: 'privacidade', element: <Page C={P.Privacy} /> },
+          { path: '403', element: <ForbiddenPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
       {
-        path: '/app',
-        element: <Page C={MemberLayout} />,
+        element: <RequireAuth />,
         children: [
-          { index: true, element: <Page C={M.Dashboard} /> },
-          { path: 'registrar', element: <Page C={M.Register} /> },
-          { path: 'historico', element: <Page C={M.History} /> },
-          { path: 'agenda', element: <Page C={M.Agenda} /> },
-          { path: 'ranking', element: <Page C={M.Ranking} /> },
-          { path: 'desafios', element: <Page C={M.Challenges} /> },
-          { path: 'conquistas', element: <Page C={M.Achievements} /> },
-          { path: 'mural', element: <Page C={M.Wall} /> },
-          { path: 'notificacoes', element: <Page C={M.Notifications} /> },
-          { path: 'perfil', element: <Page C={M.Profile} /> },
-          { path: '*', element: <NotFoundPage /> },
-        ],
-      },
-      {
-        path: '/admin',
-        element: <Page C={AdminLayout} />,
-        children: [
-          { index: true, element: <Page C={A.Dashboard} /> },
-          { path: 'solicitacoes', element: <Page C={A.Requests} /> },
-          { path: 'integrantes', element: <Page C={A.Members} /> },
-          { path: 'administradores', element: <Page C={A.Admins} /> },
-          { path: 'eventos', element: <Page C={A.Events} /> },
-          { path: 'atividades', element: <Page C={A.Activities} /> },
-          { path: 'desafios', element: <Page C={A.Challenges} /> },
-          { path: 'conquistas', element: <Page C={A.Achievements} /> },
-          { path: 'ranking', element: <Page C={A.Ranking} /> },
-          { path: 'galeria', element: <Page C={A.Gallery} /> },
-          { path: 'publicacoes', element: <Page C={A.Posts} /> },
-          { path: 'auditoria', element: <Page C={A.Audit} /> },
-          { path: 'configuracoes', element: <Page C={A.Settings} /> },
-          { path: '*', element: <NotFoundPage /> },
+          { path: '/status', element: <Page C={P.Status} /> },
+          {
+            element: <RequireApproved />,
+            children: [
+              {
+                path: '/app',
+                element: <Page C={MemberLayout} />,
+                children: [
+                  { index: true, element: <Page C={M.Dashboard} /> },
+                  { path: 'registrar', element: <Page C={M.Register} /> },
+                  { path: 'historico', element: <Page C={M.History} /> },
+                  { path: 'agenda', element: <Page C={M.Agenda} /> },
+                  { path: 'ranking', element: <Page C={M.Ranking} /> },
+                  { path: 'desafios', element: <Page C={M.Challenges} /> },
+                  { path: 'conquistas', element: <Page C={M.Achievements} /> },
+                  { path: 'mural', element: <Page C={M.Wall} /> },
+                  { path: 'notificacoes', element: <Page C={M.Notifications} /> },
+                  { path: 'perfil', element: <Page C={M.Profile} /> },
+                  { path: '*', element: <NotFoundPage /> },
+                ],
+              },
+              {
+                element: <RequireStaff />,
+                children: [
+                  {
+                    path: '/admin',
+                    element: <Page C={AdminLayout} />,
+                    children: [
+                      { index: true, element: adminPage('/admin', A.Dashboard) },
+                      { path: 'solicitacoes', element: adminPage('/admin/solicitacoes', A.Requests) },
+                      { path: 'integrantes', element: adminPage('/admin/integrantes', A.Members) },
+                      { path: 'administradores', element: adminPage('/admin/administradores', A.Admins) },
+                      { path: 'eventos', element: adminPage('/admin/eventos', A.Events) },
+                      { path: 'atividades', element: adminPage('/admin/atividades', A.Activities) },
+                      { path: 'desafios', element: adminPage('/admin/desafios', A.Challenges) },
+                      { path: 'conquistas', element: adminPage('/admin/conquistas', A.Achievements) },
+                      { path: 'ranking', element: adminPage('/admin/ranking', A.Ranking) },
+                      { path: 'galeria', element: adminPage('/admin/galeria', A.Gallery) },
+                      { path: 'publicacoes', element: adminPage('/admin/publicacoes', A.Posts) },
+                      { path: 'auditoria', element: adminPage('/admin/auditoria', A.Audit) },
+                      { path: 'configuracoes', element: adminPage('/admin/configuracoes', A.Settings) },
+                      { path: '*', element: <NotFoundPage /> },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
         ],
       },
     ],

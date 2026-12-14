@@ -46,8 +46,31 @@ cp .env.example .env.local
 ## 5. Primeiro owner
 Veja o README ("Primeiro owner"). É feito uma única vez, no SQL Editor.
 
-## 6. Autenticação (detalhada na Fase 2)
-Será documentado: URLs de redirecionamento, confirmação de e-mail e templates em português.
+## 6. Autenticação (Fase 2)
+No painel do Supabase → **Authentication**:
+
+1. **URL Configuration**
+   - *Site URL*: o endereço publicado (ex.: `https://seu-site.vercel.app`).
+   - *Redirect URLs*: adicione `https://seu-site.vercel.app/entrar` e `https://seu-site.vercel.app/nova-senha`
+     (e, para desenvolvimento, `http://localhost:5173/entrar` e `http://localhost:5173/nova-senha`).
+     Sem isso, os links dos e-mails (confirmação e recuperação de senha) não voltam para o site.
+2. **Sign In / Providers → Email**: mantenha *Enable email provider* ligado.
+   - *Confirm email* **ligado** (recomendado): o usuário confirma o e-mail antes de entrar.
+     Desligado: entra direto e vai para a tela "Solicitação em análise".
+   - Senha mínima: 8 caracteres (igual ao formulário).
+3. **Email Templates** (em português). Sugestões:
+   - *Confirm signup* — Assunto: `Confirme seu e-mail — Passos com Propósito Run`
+     Corpo: `Olá! Confirme seu e-mail para concluir sua solicitação: <a href="{{ .ConfirmationURL }}">Confirmar e-mail</a>. Depois, a organização analisa seu pedido.`
+   - *Reset password* — Assunto: `Redefinir sua senha — Passos com Propósito Run`
+     Corpo: `Para criar uma nova senha, <a href="{{ .ConfirmationURL }}">clique aqui</a>. Se você não pediu, ignore este e-mail.`
+4. **SMTP próprio** (recomendado em produção): o serviço padrão do Supabase tem limite baixo de e-mails por hora.
+5. **Proteção de senha vazada** (Authentication → Policies, plano Pro) e *CAPTCHA* contra cadastros automáticos são
+   recomendados, mas opcionais.
+
+### Fluxo ponta a ponta
+cadastro → (confirma e-mail) → login → **/status "Solicitação em análise"** → quem tem `members.approve`
+aprova/recusa em **/admin/solicitacoes** → aprovado entra em **/app**; recusado vê o motivo em **/status**
+(e, se `allow_reapply` estiver ligado, pode solicitar de novo); suspenso vê o motivo e o contato da organização.
 
 ## 7. Testes locais do banco (sem Docker)
 ```bash

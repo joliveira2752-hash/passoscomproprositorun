@@ -45,8 +45,13 @@ fks as (
 ),
 fns as (
   select p.proname as name,
-         coalesce(p.proargnames, '{}') as arg_names,
+         coalesce((select array_agg(n order by o) from (
+                     select a.n, a.o from unnest(coalesce(p.proargnames, '{}')) with ordinality a(n, o)
+                     where coalesce((p.proargmodes)[a.o], 'i') in ('i', 'b', 'v')) q), '{}') as arg_names,
          array(select format_type(x, null) from unnest(p.proargtypes::oid[]) x) as arg_types,
+         coalesce((select json_agg(json_build_object('name', a.n, 'type', format_type((p.proallargtypes)[a.o], null)) order by a.o)
+                   from unnest(p.proargnames) with ordinality a(n, o)
+                   where (p.proargmodes)[a.o] in ('t', 'o')), '[]') as out_cols,
          p.pronargdefaults as n_defaults,
          p.proretset as returns_set,
          format_type(p.prorettype, null) as return_type,
@@ -134,7 +139,10 @@ for (const name of Object.keys(fnGroups).sort()) {
     })
     const argsTs = args.length ? `{ ${args.join('; ')} }` : 'never'
     let ret
-    if (f.returns_row && f.return_rel) ret = `Database["public"]["Tables"]["${f.return_rel}"]["Row"]${f.returns_set ? '[]' : ''}`
+    if (f.out_cols.length) {
+      const row = `{ ${f.out_cols.map((c) => `${c.name}: ${tsType(c.type)} | null`).join('; ')} }`
+      ret = f.returns_set ? `${row}[]` : row
+    } else if (f.returns_row && f.return_rel) ret = `Database["public"]["Tables"]["${f.return_rel}"]["Row"]${f.returns_set ? '[]' : ''}`
     else ret = `${tsType(f.return_type)}${f.returns_set ? '[]' : ''}`
     return `{ Args: ${argsTs}; Returns: ${ret} }`
   })

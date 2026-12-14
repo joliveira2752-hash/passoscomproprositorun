@@ -1117,20 +1117,37 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_terms: { Args: never; Returns: undefined }
+      admin_get_member: { Args: { p_user_id: string }; Returns: Json }
+      admin_list_members: { Args: { p_search?: string; p_status?: string; p_role?: string; p_sort?: string; p_desc?: boolean; p_limit?: number; p_offset?: number }; Returns: { id: string | null; full_name: string | null; email: string | null; phone: string | null; city: string | null; avatar_path: string | null; role: string | null; membership_status: string | null; approved_at: string | null; suspended_reason: string | null; created_at: string | null; total_count: number | null }[] }
+      admin_list_membership_requests: { Args: { p_status?: string; p_search?: string; p_limit?: number; p_offset?: number }; Returns: { request_id: string | null; user_id: string | null; full_name: string | null; email: string | null; phone: string | null; city: string | null; bio: string | null; avatar_path: string | null; message: string | null; status: string | null; rejection_reason: string | null; reviewed_by_name: string | null; reviewed_at: string | null; created_at: string | null; membership_status: string | null; total_count: number | null }[] }
+      admin_list_staff: { Args: never; Returns: { id: string | null; full_name: string | null; email: string | null; avatar_path: string | null; role: string | null; membership_status: string | null; permissions: string[] | null }[] }
       app_timezone: { Args: never; Returns: string }
       app_today: { Args: never; Returns: string }
+      approve_member: { Args: { p_user_id: string }; Returns: undefined }
+      audit_filter_options: { Args: never; Returns: Json }
       can_write_public_media: { Args: { p_name: string }; Returns: boolean }
       current_app_role: { Args: never; Returns: string }
       get_my_permissions: { Args: never; Returns: string[] }
       get_my_profile: { Args: never; Returns: Database["public"]["Tables"]["profiles"]["Row"][] }
+      get_public_settings: { Args: never; Returns: Json }
+      grant_permission: { Args: { p_user_id: string; p_permission: string }; Returns: undefined }
       has_permission: { Args: { p_permission: string }; Returns: boolean }
       has_role: { Args: { p_min_role: string }; Returns: boolean }
       is_approved: { Args: never; Returns: boolean }
       is_client_request: { Args: never; Returns: boolean }
       is_public_profile: { Args: { p_user_id: string }; Returns: boolean }
+      list_audit_logs: { Args: { p_actor?: string; p_action?: string; p_entity_type?: string; p_from?: string; p_to?: string; p_limit?: number; p_offset?: number }; Returns: { id: string | null; actor_id: string | null; actor_name: string | null; action: string | null; entity_type: string | null; entity_id: string | null; entity_name: string | null; details: Json | null; created_at: string | null; total_count: number | null }[] }
       permission_list: { Args: never; Returns: string[] }
+      reactivate_member: { Args: { p_user_id: string }; Returns: undefined }
+      reapply_membership: { Args: { p_message?: string }; Returns: undefined }
+      reject_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
+      revoke_permission: { Args: { p_user_id: string; p_permission: string }; Returns: undefined }
       role_rank: { Args: { p_role: string }; Returns: number }
+      set_member_role: { Args: { p_user_id: string; p_role: string }; Returns: undefined }
       storage_owner_segment: { Args: { p_name: string; p_position?: number }; Returns: string }
+      suspend_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
+      transfer_ownership: { Args: { p_new_owner: string; p_confirmation: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

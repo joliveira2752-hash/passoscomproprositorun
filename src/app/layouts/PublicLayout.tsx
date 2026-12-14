@@ -7,12 +7,15 @@ import { ButtonLink } from '@/components/ui'
 import { publicNav } from '@/app/navigation'
 import { COMMUNITY } from '@/lib/constants'
 import { useOverlay } from '@/hooks/useOverlay'
+import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/cn'
 
 export function PublicLayout() {
   const [open, setOpen] = useState(false)
   const close = useCallback(() => setOpen(false), [])
   useOverlay(open, close)
+  const { session, profile } = useAuth()
+  const areaLink = !session ? null : profile?.membership_status === 'approved' ? '/app' : '/status'
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -39,8 +42,10 @@ export function PublicLayout() {
             ))}
           </nav>
           <div className="hidden items-center gap-2 lg:flex">
-            <ButtonLink to="/entrar" variant="ghost" size="sm">Entrar</ButtonLink>
-            <ButtonLink to="/participar" size="sm">Quero participar</ButtonLink>
+            {areaLink ? <ButtonLink to={areaLink} size="sm">Minha área</ButtonLink> : (<>
+              <ButtonLink to="/entrar" variant="ghost" size="sm">Entrar</ButtonLink>
+              <ButtonLink to="/participar" size="sm">Quero participar</ButtonLink>
+            </>)}
           </div>
           <button
             type="button"
@@ -80,8 +85,10 @@ export function PublicLayout() {
             ))}
           </nav>
           <div className="container-page safe-bottom grid grid-cols-2 gap-3 pb-6">
-            <ButtonLink to="/entrar" variant="secondary" size="lg">Entrar</ButtonLink>
-            <ButtonLink to="/participar" size="lg">Quero participar</ButtonLink>
+            {areaLink ? <ButtonLink to={areaLink} size="lg" className="col-span-2">Minha área</ButtonLink> : (<>
+              <ButtonLink to="/entrar" variant="secondary" size="lg">Entrar</ButtonLink>
+              <ButtonLink to="/participar" size="lg">Quero participar</ButtonLink>
+            </>)}
           </div>
         </div>
       )}

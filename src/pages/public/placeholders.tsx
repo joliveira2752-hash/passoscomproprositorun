@@ -14,7 +14,3 @@ export const PublicAgendaPage = () => <PublicPage eyebrow="Encontros" title="Age
 export const PublicGalleryPage = () => <PublicPage eyebrow="Momentos" title="Galeria" />
 export const PublicAchievementsPage = () => <PublicPage eyebrow="Superação" title="Conquistas" />
 export const PublicMembersPage = () => <PublicPage eyebrow="Pessoas" title="Integrantes" />
-export const ParticipatePage = () => <PublicPage eyebrow="Faça parte" title="Quero participar" />
-export const LoginPage = () => <PublicPage eyebrow="Área do integrante" title="Entrar" />
-export const TermsPage = () => <PublicPage title="Termos de uso" />
-export const PrivacyPage = () => <PublicPage title="Política de privacidade" />

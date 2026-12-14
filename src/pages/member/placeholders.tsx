@@ -9,5 +9,3 @@ export const MemberRankingPage = () => <SectionPlaceholder title="Ranking" />
 export const MemberChallengesPage = () => <SectionPlaceholder title="Desafios" />
 export const MemberAchievementsPage = () => <SectionPlaceholder title="Conquistas" />
 export const WallPage = () => <SectionPlaceholder title="Mural" />
-export const NotificationsPage = () => <SectionPlaceholder title="Notificações" />
-export const ProfilePage = () => <SectionPlaceholder title="Meu perfil" />
