@@ -22,6 +22,12 @@ const signup = () => import('@/pages/auth/SignUpPage')
 const pwd = () => import('@/pages/auth/PasswordPages')
 const status = () => import('@/pages/auth/StatusPage')
 const legal = () => import('@/pages/auth/LegalPages')
+const memAct = () => import('@/pages/member/RegisterActivityPage')
+const memHist = () => import('@/pages/member/ActivityHistoryPage')
+const memRank = () => import('@/pages/member/MemberRankingPage')
+const memDash = () => import('@/pages/member/MemberDashboardPage')
+const admAct = () => import('@/pages/admin/ActivitiesAdminPage')
+const admRank = () => import('@/pages/admin/RankingAdminPage')
 const memNotif = () => import('@/pages/member/NotificationsPage')
 const memProfile = () => import('@/pages/member/ProfilePage')
 const admReq = () => import('@/pages/admin/RequestsPage')
@@ -47,11 +53,11 @@ const P = {
   Privacy: lazyNamed(legal, 'PrivacyPage'),
 }
 const M = {
-  Dashboard: lazyNamed(mem, 'MemberDashboardPage'),
-  Register: lazyNamed(mem, 'RegisterActivityPage'),
-  History: lazyNamed(mem, 'ActivityHistoryPage'),
+  Dashboard: lazyNamed(memDash, 'MemberDashboardPage'),
+  Register: lazyNamed(memAct, 'RegisterActivityPage'),
+  History: lazyNamed(memHist, 'ActivityHistoryPage'),
   Agenda: lazyNamed(mem, 'MemberAgendaPage'),
-  Ranking: lazyNamed(mem, 'MemberRankingPage'),
+  Ranking: lazyNamed(memRank, 'MemberRankingPage'),
   Challenges: lazyNamed(mem, 'MemberChallengesPage'),
   Achievements: lazyNamed(mem, 'MemberAchievementsPage'),
   Wall: lazyNamed(mem, 'WallPage'),
@@ -64,10 +70,10 @@ const A = {
   Members: lazyNamed(admMem, 'MembersAdminPage'),
   Admins: lazyNamed(admAdm, 'AdminsPage'),
   Events: lazyNamed(adm, 'EventsAdminPage'),
-  Activities: lazyNamed(adm, 'ActivitiesAdminPage'),
+  Activities: lazyNamed(admAct, 'ActivitiesAdminPage'),
   Challenges: lazyNamed(adm, 'ChallengesAdminPage'),
   Achievements: lazyNamed(adm, 'AchievementsAdminPage'),
-  Ranking: lazyNamed(adm, 'RankingAdminPage'),
+  Ranking: lazyNamed(admRank, 'RankingAdminPage'),
   Gallery: lazyNamed(adm, 'GalleryAdminPage'),
   Posts: lazyNamed(adm, 'PostsAdminPage'),
   Audit: lazyNamed(admAudit, 'AuditPage'),

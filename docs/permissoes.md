@@ -76,3 +76,16 @@ pelas guardas de rota na Fase 2 (sem permissão → página 403).
 
 Regra extra: **sempre existe pelo menos um owner aprovado** (gatilho em `profiles`: não é possível rebaixar,
 suspender ou apagar o último).
+
+## Funções RPC da Fase 3 (atividades e ranking)
+
+| Função | Quem | Regra |
+|---|---|---|
+| `create_activity` | aprovado | origem/autor/status decididos no servidor; para outro integrante exige `activities.register_for_others`; `p_approve` só vale com `activities.review`; idempotente por `client_request_id`; duplicidade (±2 %) pede confirmação |
+| `search_members_for_activity` | `register_for_others` | só integrantes aprovados, máx. 20 |
+| `review_activity` / `bulk_review_activities` | `activities.review` | só pendentes; rejeição exige motivo (3–500); lote é tudo-ou-nada (máx. 100) |
+| `correct_activity` | `activities.review` | só aprovadas; motivo obrigatório; valores anteriores em `activity_revisions` |
+| `admin_list_activities` / `get_activity_revisions` | `review` ou `register_for_others` | quem só registra vê apenas o que lançou |
+| `get_ranking` | aprovado | calculado na hora (nada é zerado); oculto só para os outros; empates dividem posição |
+| `get_member_dashboard` | aprovado | dados do próprio usuário |
+| `ranking_compute`, `apply_activity_review` | — | internas, sem EXECUTE para o navegador |

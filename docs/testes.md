@@ -53,3 +53,19 @@ owner vê os 13 itens · sair limpa a sessão e `/app` volta a pedir login.
 - [ ] Promover organizer, ligar/desligar permissões, conferir 403 nas telas sem permissão
 - [ ] Transferir owner (digitando o nome) e conferir a auditoria
 - [ ] Trocar versão dos termos em `app_settings` e conferir o novo aceite
+
+## Fase 3 — Atividades, painel e ranking
+
+Automatizado: `npm run db:test` (312 verificações; 100 da Fase 3 em `0003_atividades_ranking.sql`), `npm test` (24),
+`npm run build`. Interface conferida em 390×844 com o Supabase simulado (painel, registro com duplicidade,
+histórico/edição, ranking, aprovação em lote).
+
+Checklist com Supabase real:
+- [ ] Registrar corrida (vírgula decimal, ritmo ao vivo, foto) → fica **pendente** e não entra no ranking
+- [ ] Registrar a mesma corrida de novo → aviso de duplicidade; "mesmo assim" registra
+- [ ] Aprovar/rejeitar (com motivo) como organizer com `activities.review`; integrante recebe notificação
+- [ ] Aprovação em lote; ranking mensal/anual/geral muda só depois da aprovação
+- [ ] Corrigir atividade aprovada → histórico de revisões e ranking atualizado
+- [ ] Desligar "aparecer no ranking" → some para os outros e aparece o aviso para o próprio
+- [ ] Organizer com `register_for_others` registra para outro integrante
+- [ ] Foto: só o dono e quem revisa abre (URL assinada de 2 min)

@@ -6,7 +6,7 @@ Aplicação web da comunidade de corrida **Passos com Propósito Run** — Sorri
 Três ambientes sobre o mesmo banco Supabase: **site público** (`/`), **área dos
 integrantes** (`/app`) e **painel administrativo** (`/admin`).
 
-> Status: **Fase 2 — Autenticação e aprovação** concluída (Fase 1 — Fundação também) (veja `docs/testes.md`). As fases seguintes
+> Status: **Fase 3 — Atividades, painel e ranking** concluída (Fases 1 e 2 também) (veja `docs/testes.md`). As fases seguintes
 > estão descritas na especificação (seção 24).
 
 ## Começo rápido

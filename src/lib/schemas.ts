@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { LIMITS } from './constants'
+import { appTodayISO, parseDecimal } from './format'
 
 /** Limites idênticos aos do banco (CHECK) — seção 18. */
 const phone = z
@@ -53,3 +54,51 @@ export const profileSchema = z.object({
 export type ProfileValues = z.infer<typeof profileSchema>
 
 export const reasonSchema = z.string().trim().min(3, 'Informe o motivo (mínimo de 3 caracteres).').max(500)
+
+// --- Atividades (seção 9) ----------------------------------------------------------
+const isoDate = /^\d{4}-\d{2}-\d{2}$/
+function addDaysISO(iso: string, days: number): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number]
+  const dt = new Date(Date.UTC(y, m - 1, d + days))
+  return dt.toISOString().slice(0, 10)
+}
+export const minActivityDate = (today: string, limitDays: number) => addDaysISO(today, -limitDays)
+
+const intField = (max: number, label: string) =>
+  z.string().trim().regex(/^\d{0,2}$/, `${label}: use apenas números.`).transform((v) => (v === '' ? 0 : Number(v)))
+    .refine((n) => n <= max, `${label}: máximo ${max}.`)
+
+/** Mesmos limites do banco: data ≤ hoje e ≥ hoje − limite; 0 < km ≤ 100 (2 casas); 0 < duração ≤ 24 h. */
+export function createActivitySchema(limitDays: number, today: () => string = () => appTodayISO()) {
+  return z
+    .object({
+      activityDate: z.string().regex(isoDate, 'Informe a data.'),
+      distance: z.string().trim().min(1, 'Informe a distância.'),
+      hours: intField(24, 'Horas'),
+      minutes: intField(59, 'Minutos'),
+      seconds: intField(59, 'Segundos'),
+      activityType: z.enum(['run', 'walk', 'group_training', 'event']),
+      eventId: z.string(),
+      notes: z.string().trim().max(LIMITS.activityNotes, `Máximo de ${LIMITS.activityNotes} caracteres.`),
+      memberId: z.string(),
+      approveNow: z.boolean(),
+    })
+    .superRefine((v, ctx) => {
+      const t = today()
+      if (v.activityDate > t) ctx.addIssue({ code: 'custom', path: ['activityDate'], message: 'A data não pode ser futura.' })
+      else if (v.activityDate < minActivityDate(t, limitDays))
+        ctx.addIssue({ code: 'custom', path: ['activityDate'], message: `Só é possível registrar atividades dos últimos ${limitDays} dias.` })
+      const km = parseDecimal(v.distance)
+      if (km === null) ctx.addIssue({ code: 'custom', path: ['distance'], message: 'Informe um número, ex.: 5,2.' })
+      else if (km <= 0) ctx.addIssue({ code: 'custom', path: ['distance'], message: 'A distância deve ser maior que zero.' })
+      else if (km > LIMITS.distanceKmMax) ctx.addIssue({ code: 'custom', path: ['distance'], message: `Máximo de ${LIMITS.distanceKmMax} km.` })
+      else if (Math.abs(km * 100 - Math.round(km * 100)) > 1e-6) ctx.addIssue({ code: 'custom', path: ['distance'], message: 'Use no máximo 2 casas decimais.' })
+      const total = v.hours * 3600 + v.minutes * 60 + v.seconds
+      if (total <= 0) ctx.addIssue({ code: 'custom', path: ['minutes'], message: 'Informe a duração.' })
+      else if (total > 86400) ctx.addIssue({ code: 'custom', path: ['hours'], message: 'A duração máxima é de 24 horas.' })
+      if (v.activityType === 'event' && !v.eventId)
+        ctx.addIssue({ code: 'custom', path: ['eventId'], message: 'Escolha o evento.' })
+    })
+}
+export type ActivityFormInput = z.input<ReturnType<typeof createActivitySchema>>
+export type ActivityFormValues = z.output<ReturnType<typeof createActivitySchema>>

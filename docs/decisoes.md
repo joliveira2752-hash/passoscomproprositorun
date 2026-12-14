@@ -48,3 +48,10 @@ contradição, vale a opção mais restritiva em segurança).
 
 12. **Tailwind 3 / React 18 / React Router 6** — versões estáveis e maduras para todas as
     bibliotecas pedidas (Recharts, React Hook Form, TanStack Query).
+
+13. **Ranking calculado, sem tabela**: `get_ranking` soma na consulta; "virar o mês" é só um filtro de data,
+    então nada é zerado e o histórico permanece. `ranking_compute` é interna (sem EXECUTE para o navegador).
+14. **Quem tem `activities.review` pode aprovar a própria atividade** (marcando "Aprovar já"); a ação fica
+    na auditoria. Separar revisor e autor exigiria mais de uma pessoa com a permissão.
+15. **Conquistas**: a avaliação automática (`evaluate_achievements`) entra na Fase 5; o painel já mostra o que existir.
+16. **Atalhos do painel**: só "Registrar corrida" e "Ver ranking" nesta fase; agenda e desafios aparecem quando existirem.

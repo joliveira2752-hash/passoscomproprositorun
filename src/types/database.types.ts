@@ -1119,6 +1119,7 @@ export type Database = {
     Functions: {
       accept_terms: { Args: never; Returns: undefined }
       admin_get_member: { Args: { p_user_id: string }; Returns: Json }
+      admin_list_activities: { Args: { p_status?: string; p_search?: string; p_from?: string; p_to?: string; p_sort?: string; p_desc?: boolean; p_limit?: number; p_offset?: number }; Returns: { id: string | null; member_id: string | null; member_name: string | null; member_avatar_path: string | null; created_by_name: string | null; source: string | null; activity_date: string | null; distance_km: number | null; duration_seconds: number | null; pace_seconds_per_km: number | null; activity_type: string | null; event_id: string | null; notes: string | null; image_path: string | null; status: string | null; rejection_reason: string | null; reviewed_by_name: string | null; reviewed_at: string | null; created_at: string | null; revisions: number | null; total_count: number | null }[] }
       admin_list_members: { Args: { p_search?: string; p_status?: string; p_role?: string; p_sort?: string; p_desc?: boolean; p_limit?: number; p_offset?: number }; Returns: { id: string | null; full_name: string | null; email: string | null; phone: string | null; city: string | null; avatar_path: string | null; role: string | null; membership_status: string | null; approved_at: string | null; suspended_reason: string | null; created_at: string | null; total_count: number | null }[] }
       admin_list_membership_requests: { Args: { p_status?: string; p_search?: string; p_limit?: number; p_offset?: number }; Returns: { request_id: string | null; user_id: string | null; full_name: string | null; email: string | null; phone: string | null; city: string | null; bio: string | null; avatar_path: string | null; message: string | null; status: string | null; rejection_reason: string | null; reviewed_by_name: string | null; reviewed_at: string | null; created_at: string | null; membership_status: string | null; total_count: number | null }[] }
       admin_list_staff: { Args: never; Returns: { id: string | null; full_name: string | null; email: string | null; avatar_path: string | null; role: string | null; membership_status: string | null; permissions: string[] | null }[] }
@@ -1126,11 +1127,17 @@ export type Database = {
       app_today: { Args: never; Returns: string }
       approve_member: { Args: { p_user_id: string }; Returns: undefined }
       audit_filter_options: { Args: never; Returns: Json }
+      bulk_review_activities: { Args: { p_activity_ids: string[]; p_approve: boolean; p_reason?: string }; Returns: number }
       can_write_public_media: { Args: { p_name: string }; Returns: boolean }
+      correct_activity: { Args: { p_activity_id: string; p_reason: string; p_activity_date?: string; p_distance_km?: number; p_duration_seconds?: number; p_activity_type?: string; p_notes?: string }; Returns: undefined }
+      create_activity: { Args: { p_client_request_id: string; p_activity_date: string; p_distance_km: number; p_duration_seconds: number; p_activity_type: string; p_member_id?: string; p_event_id?: string; p_notes?: string; p_image_path?: string; p_confirm_duplicate?: boolean; p_approve?: boolean }; Returns: Json }
       current_app_role: { Args: never; Returns: string }
+      get_activity_revisions: { Args: { p_activity_id: string }; Returns: { id: string | null; previous_values: Json | null; new_values: Json | null; reason: string | null; changed_by_name: string | null; changed_at: string | null }[] }
+      get_member_dashboard: { Args: never; Returns: Json }
       get_my_permissions: { Args: never; Returns: string[] }
       get_my_profile: { Args: never; Returns: Database["public"]["Tables"]["profiles"]["Row"][] }
       get_public_settings: { Args: never; Returns: Json }
+      get_ranking: { Args: { p_category?: string; p_period?: string; p_year?: number; p_month?: number }; Returns: { rank_position: number | null; user_id: string | null; full_name: string | null; avatar_path: string | null; metric_value: number | null; is_me: boolean | null; hidden_self: boolean | null }[] }
       grant_permission: { Args: { p_user_id: string; p_permission: string }; Returns: undefined }
       has_permission: { Args: { p_permission: string }; Returns: boolean }
       has_role: { Args: { p_min_role: string }; Returns: boolean }
@@ -1142,8 +1149,10 @@ export type Database = {
       reactivate_member: { Args: { p_user_id: string }; Returns: undefined }
       reapply_membership: { Args: { p_message?: string }; Returns: undefined }
       reject_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
+      review_activity: { Args: { p_activity_id: string; p_approve: boolean; p_reason?: string }; Returns: undefined }
       revoke_permission: { Args: { p_user_id: string; p_permission: string }; Returns: undefined }
       role_rank: { Args: { p_role: string }; Returns: number }
+      search_members_for_activity: { Args: { p_search?: string }; Returns: { id: string | null; full_name: string | null; avatar_path: string | null }[] }
       set_member_role: { Args: { p_user_id: string; p_role: string }; Returns: undefined }
       storage_owner_segment: { Args: { p_name: string; p_position?: number }; Returns: string }
       suspend_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
