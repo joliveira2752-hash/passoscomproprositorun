@@ -42,6 +42,7 @@ const memProfile = () => import('@/pages/member/ProfilePage')
 const admReq = () => import('@/pages/admin/RequestsPage')
 const admMem = () => import('@/pages/admin/MembersAdminPage')
 const admAdm = () => import('@/pages/admin/AdminsPage')
+const admDel = () => import('@/pages/admin/DeletionsPage')
 const admAudit = () => import('@/pages/admin/AuditPage')
 
 const MemberLayout = lazyNamed(() => import('./layouts/MemberLayout'), 'MemberLayout')
@@ -85,6 +86,7 @@ const A = {
   Ranking: lazyNamed(admRank, 'RankingAdminPage'),
   Gallery: lazyNamed(admGallery, 'GalleryAdminPage'),
   Posts: lazyNamed(admPosts, 'PostsAdminPage'),
+  Deletions: lazyNamed(admDel, 'DeletionsPage'),
   Audit: lazyNamed(admAudit, 'AuditPage'),
   Settings: lazyNamed(admSettings, 'SettingsPage'),
 }
@@ -184,6 +186,7 @@ export const router = createBrowserRouter([
                       { path: 'ranking', element: adminPage('/admin/ranking', A.Ranking) },
                       { path: 'galeria', element: adminPage('/admin/galeria', A.Gallery) },
                       { path: 'publicacoes', element: adminPage('/admin/publicacoes', A.Posts) },
+                      { path: 'exclusoes', element: adminPage('/admin/exclusoes', A.Deletions) },
                       { path: 'auditoria', element: adminPage('/admin/auditoria', A.Audit) },
                       { path: 'configuracoes', element: adminPage('/admin/configuracoes', A.Settings) },
                       { path: '*', element: <NotFoundPage /> },

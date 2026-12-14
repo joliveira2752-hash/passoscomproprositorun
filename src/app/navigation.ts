@@ -1,7 +1,6 @@
 import {
   Award, BarChart3, Bell, CalendarDays, ClipboardCheck, Flag, History, Image, LayoutDashboard, Megaphone,
-  MessageSquare, PlusCircle, ScrollText, Settings, ShieldCheck, Trophy, User, UserPlus, Users, type LucideIcon,
-} from 'lucide-react'
+  MessageSquare, PlusCircle, ScrollText, Settings, ShieldCheck, Trophy, User, UserPlus, Users, Trash2, type LucideIcon } from 'lucide-react'
 import type { Permission, Role } from '@/lib/constants'
 
 export interface NavItem {
@@ -56,6 +55,7 @@ export const adminNav: AdminNavItem[] = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true, access: { minRole: 'organizer' } },
   { to: '/admin/solicitacoes', label: 'Solicitações', icon: UserPlus, access: { anyPermission: ['members.approve'] } },
   { to: '/admin/integrantes', label: 'Integrantes', icon: Users, access: { anyPermission: ['members.manage'] } },
+  { to: '/admin/exclusoes', label: 'Pedidos de exclusão', icon: Trash2, access: { anyPermission: ['members.manage'] } },
   { to: '/admin/administradores', label: 'Administradores e permissões', icon: ShieldCheck, access: { minRole: 'admin' } },
   { to: '/admin/eventos', label: 'Eventos e presenças', icon: CalendarDays, access: { anyPermission: ['events.manage', 'attendance.manage'] } },
   { to: '/admin/atividades', label: 'Atividades e aprovações', icon: ClipboardCheck, access: { anyPermission: ['activities.review', 'activities.register_for_others'] } },

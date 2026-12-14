@@ -57,4 +57,15 @@ select tests.logout();
 select tests.login_anon();
 select tests.throws($$select public.export_my_data()$$, 'anônimo não exporta');
 select tests.logout();
+-- pedidos de exclusão
+select tests.login('ana');
+select tests.throws($$select * from public.list_deletion_requests()$$, 'integrante não lista pedidos', '42501');
+select tests.logout();
+select tests.login('owner');
+select tests.ok((select count(*) from public.list_deletion_requests()) = 1, 'dono vê o pedido aberto');
+select tests.throws(format($$select public.process_deletion_request(%L, 'reject', 'x')$$, (select id from public.account_deletion_requests limit 1)), 'recusa exige motivo', 'P0001');
+select public.process_deletion_request((select id from public.account_deletion_requests limit 1), 'complete');
+select tests.ok(not exists (select 1 from public.profiles where id = tests.uid('bob')), 'conta e dados apagados');
+select tests.throws($$select public.process_deletion_request(gen_random_uuid(), 'complete')$$, 'pedido inexistente', 'P0001');
+select tests.logout();
 rollback;

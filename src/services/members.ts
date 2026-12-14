@@ -84,3 +84,15 @@ export const setMemberRole = (userId: string, role: Role) => call('set_member_ro
 export const grantPermission = (userId: string, permission: Permission) => call('grant_permission', { p_user_id: userId, p_permission: permission })
 export const revokePermission = (userId: string, permission: Permission) => call('revoke_permission', { p_user_id: userId, p_permission: permission })
 export const transferOwnership = (userId: string, confirmation: string) => call('transfer_ownership', { p_new_owner: userId, p_confirmation: confirmation })
+
+// --- Pedidos de exclusão de conta (LGPD) ------------------------------------------------
+export type DeletionRequest = NonNullable<import('@/types/database.types').Functions<'list_deletion_requests'>['Returns']>[number]
+export async function listDeletionRequests(status: 'open' | 'completed' | 'rejected'): Promise<DeletionRequest[]> {
+  const { data, error } = await requireSupabase().rpc('list_deletion_requests', { p_status: status })
+  if (error) throw error
+  return data ?? []
+}
+export async function processDeletionRequest(id: string, action: 'complete' | 'reject', note?: string): Promise<void> {
+  const { error } = await requireSupabase().rpc('process_deletion_request', { p_id: id, p_action: action, p_note: note })
+  if (error) throw error
+}
