@@ -146,3 +146,19 @@ export function maskPhoneBR(input: string): string {
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`
 }
+
+/** "2026-03-09T18:30" (campo datetime-local, hora de Cuiabá) → ISO UTC para o banco. */
+export function localInputToISO(value: string): string {
+  const [d = '', t = '00:00'] = value.split('T')
+  const [y, m, da] = d.split('-').map(Number) as [number, number, number]
+  const [h, mi] = t.split(':').map(Number) as [number, number]
+  const asUtc = Date.UTC(y, m - 1, da, h, mi)
+  const wall = toAppZone(new Date(asUtc))
+  const wallUtc = Date.UTC(wall.getFullYear(), wall.getMonth(), wall.getDate(), wall.getHours(), wall.getMinutes())
+  return new Date(asUtc - (wallUtc - asUtc)).toISOString()
+}
+
+/** timestamptz → valor para <input type="datetime-local"> na hora de Cuiabá. */
+export function isoToLocalInput(value: string): string {
+  return dfFormat(toAppZone(value), "yyyy-MM-dd'T'HH:mm")
+}

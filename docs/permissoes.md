@@ -89,3 +89,16 @@ suspender ou apagar o último).
 | `get_ranking` | aprovado | calculado na hora (nada é zerado); oculto só para os outros; empates dividem posição |
 | `get_member_dashboard` | aprovado | dados do próprio usuário |
 | `ranking_compute`, `apply_activity_review` | — | internas, sem EXECUTE para o navegador |
+
+## Funções RPC da Fase 4 (agenda e presenças)
+
+| Função | Quem | Regra |
+|---|---|---|
+| CRUD de `events` (direto, RLS) | `events.manage` | `created_by` forçado pelo servidor; cancelar = `status='canceled'` + motivo (≥3); evento cancelado não é alterado nem reaberto |
+| `list_events(escopo)` | aprovado (`all`: events/attendance.manage) | traz contagem de confirmados e a minha confirmação/presença |
+| `get_event_attendees` | aprovado | só nome e foto dos confirmados |
+| `confirm_attendance` / `cancel_attendance` | aprovado | trava o evento (`FOR UPDATE`) e respeita o limite de vagas ("Vagas esgotadas"); só antes do início |
+| `mark_attendance` / `mark_confirmed_present` / `get_event_roster` | `attendance.manage` | só a partir do início, evento não cancelado, integrante aprovado; pode marcar quem não confirmou; auditado |
+| `send_event_reminders`, `apply_attendance` | — | internas (sem EXECUTE para o navegador) |
+
+Notificações automáticas: evento cancelado, evento alterado (data/horário/local), presença registrada e lembrete 24 h antes.

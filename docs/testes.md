@@ -69,3 +69,17 @@ Checklist com Supabase real:
 - [ ] Desligar "aparecer no ranking" → some para os outros e aparece o aviso para o próprio
 - [ ] Organizer com `register_for_others` registra para outro integrante
 - [ ] Foto: só o dono e quem revisa abre (URL assinada de 2 min)
+
+## Fase 4 — Agenda e presenças
+
+Automatizado: `npm run db:test` (0004: vagas, concorrência lógica, presença só após o início, notificações, lembretes,
+privilégios), `npm test` (25), `npm run build`. Interface conferida em 390×844 com o Supabase simulado
+(agenda, confirmação, lista de chamada, criação de evento com fuso de Cuiabá).
+
+Checklist com Supabase real:
+- [ ] Criar evento com limite de 2 vagas; 3 integrantes tentam confirmar → o terceiro vê "Vagas esgotadas"
+- [ ] Cancelar uma confirmação libera a vaga; depois do início não é possível cancelar
+- [ ] Editar local/horário → confirmados recebem notificação; cancelar evento → notificação com o motivo
+- [ ] Após o início: lista de chamada, busca, marcar quem não confirmou, "Marcar todos os confirmados"
+- [ ] Presença marcada aparece no ranking de presenças e no painel; ausente não pontua
+- [ ] Ativar o pg_cron (ver `docs/instalacao.md`) e conferir o lembrete 24 h antes

@@ -28,6 +28,8 @@ const memRank = () => import('@/pages/member/MemberRankingPage')
 const memDash = () => import('@/pages/member/MemberDashboardPage')
 const admAct = () => import('@/pages/admin/ActivitiesAdminPage')
 const admRank = () => import('@/pages/admin/RankingAdminPage')
+const memAgenda = () => import('@/pages/member/MemberAgendaPage')
+const admEvents = () => import('@/pages/admin/EventsAdminPage')
 const memNotif = () => import('@/pages/member/NotificationsPage')
 const memProfile = () => import('@/pages/member/ProfilePage')
 const admReq = () => import('@/pages/admin/RequestsPage')
@@ -56,7 +58,7 @@ const M = {
   Dashboard: lazyNamed(memDash, 'MemberDashboardPage'),
   Register: lazyNamed(memAct, 'RegisterActivityPage'),
   History: lazyNamed(memHist, 'ActivityHistoryPage'),
-  Agenda: lazyNamed(mem, 'MemberAgendaPage'),
+  Agenda: lazyNamed(memAgenda, 'MemberAgendaPage'),
   Ranking: lazyNamed(memRank, 'MemberRankingPage'),
   Challenges: lazyNamed(mem, 'MemberChallengesPage'),
   Achievements: lazyNamed(mem, 'MemberAchievementsPage'),
@@ -69,7 +71,7 @@ const A = {
   Requests: lazyNamed(admReq, 'RequestsPage'),
   Members: lazyNamed(admMem, 'MembersAdminPage'),
   Admins: lazyNamed(admAdm, 'AdminsPage'),
-  Events: lazyNamed(adm, 'EventsAdminPage'),
+  Events: lazyNamed(admEvents, 'EventsAdminPage'),
   Activities: lazyNamed(admAct, 'ActivitiesAdminPage'),
   Challenges: lazyNamed(adm, 'ChallengesAdminPage'),
   Achievements: lazyNamed(adm, 'AchievementsAdminPage'),

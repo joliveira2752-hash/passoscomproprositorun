@@ -93,3 +93,15 @@ Os testes rodam dentro de uma transação e desfazem tudo ao final.
 - Configure as duas variáveis `VITE_*` no painel da hospedagem.
 - SPA: redirecione todas as rotas para `index.html`
   (Netlify: `/* /index.html 200`; Vercel: rewrite de `/(.*)` para `/index.html`).
+
+## Lembretes de evento (opcional — pg_cron)
+
+Os lembretes 24 h antes só acontecem se a função for agendada. No Supabase: **Database → Extensions → pg_cron**
+(ativar) e, no SQL Editor:
+
+```sql
+select cron.schedule('lembretes-de-evento', '*/15 * * * *', $$ select public.send_event_reminders(); $$);
+```
+
+Sem isso o sistema continua funcionando; apenas não envia o lembrete (a interface não promete lembretes).
+Cancelamento, alteração de evento e presença registrada notificam sem depender do cron.

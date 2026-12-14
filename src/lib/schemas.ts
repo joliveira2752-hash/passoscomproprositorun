@@ -102,3 +102,40 @@ export function createActivitySchema(limitDays: number, today: () => string = ()
 }
 export type ActivityFormInput = z.input<ReturnType<typeof createActivitySchema>>
 export type ActivityFormValues = z.output<ReturnType<typeof createActivitySchema>>
+
+// ---- Eventos ---------------------------------------------------------------------
+const optionalNumber = (label: string, min: number, max: number, decimals: number) =>
+  z.string().trim().superRefine((v, ctx) => {
+    if (v === '') return
+    const n = parseDecimal(v)
+    if (n === null) ctx.addIssue({ code: 'custom', message: `${label}: informe um número.` })
+    else if (n < min || n > max) ctx.addIssue({ code: 'custom', message: `${label}: entre ${min} e ${max}.` })
+    else if (Math.abs(n * 10 ** decimals - Math.round(n * 10 ** decimals)) > 1e-6)
+      ctx.addIssue({ code: 'custom', message: `${label}: no máximo ${decimals} casas decimais.` })
+  })
+
+export const eventSchema = z
+  .object({
+    title: z.string().trim().min(3, 'Informe o nome (mínimo de 3 caracteres).').max(120),
+    description: z.string().trim().max(4000, 'Máximo de 4000 caracteres.'),
+    instructions: z.string().trim().max(2000, 'Máximo de 2000 caracteres.'),
+    startsAt: z.string().min(1, 'Informe data e horário.'),
+    endsAt: z.string(),
+    location: z.string().trim().min(2, 'Informe o local.').max(160),
+    address: z.string().trim().max(300),
+    latitude: optionalNumber('Latitude', -90, 90, 6),
+    longitude: optionalNumber('Longitude', -180, 180, 6),
+    plannedDistance: optionalNumber('Distância', 0.01, 300, 2),
+    eventType: z.enum(['group_training', 'long_run', 'street_race', 'social', 'other']),
+    capacity: z.string().trim().regex(/^\d{0,5}$/, 'Use apenas números.'),
+    visibility: z.enum(['public', 'members']),
+  })
+  .superRefine((v, ctx) => {
+    if (v.endsAt && v.startsAt && v.endsAt <= v.startsAt)
+      ctx.addIssue({ code: 'custom', path: ['endsAt'], message: 'O término deve ser depois do início.' })
+    if (v.capacity !== '' && Number(v.capacity) < 1)
+      ctx.addIssue({ code: 'custom', path: ['capacity'], message: 'O limite deve ser maior que zero (ou deixe em branco).' })
+    if ((v.latitude === '') !== (v.longitude === ''))
+      ctx.addIssue({ code: 'custom', path: ['latitude'], message: 'Informe latitude e longitude juntas.' })
+  })
+export type EventFormValues = z.infer<typeof eventSchema>

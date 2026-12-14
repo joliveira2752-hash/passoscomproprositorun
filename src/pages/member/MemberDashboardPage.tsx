@@ -24,8 +24,9 @@ export function MemberDashboardPage() {
         <PageHeader title={`Olá, ${firstName(profile?.full_name)}!`} description="Seu resumo na Passos com Propósito." />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-3">
         <ButtonLink to="/app/registrar" size="lg" className="w-full">Registrar corrida</ButtonLink>
+        <ButtonLink to="/app/agenda" size="lg" variant="outline" className="w-full">Confirmar presença</ButtonLink>
         <ButtonLink to="/app/ranking" size="lg" variant="outline" className="w-full">Ver ranking</ButtonLink>
       </div>
 
@@ -59,7 +60,8 @@ export function MemberDashboardPage() {
               {d.next_event ? (
                 <div className="flex items-start gap-3"><CalendarDays className="mt-1 h-5 w-5 shrink-0 text-gold" aria-hidden />
                   <div><p className="font-medium">{d.next_event.title}</p>
-                    <p className="text-sm text-muted">{formatDateTime(d.next_event.starts_at)} · {d.next_event.location}</p></div></div>
+                    <p className="text-sm text-muted">{formatDateTime(d.next_event.starts_at)} · {d.next_event.location}</p>
+                    <p className="text-sm text-gold">{d.next_event.my_confirmation === 'confirmed' ? 'Você confirmou presença' : 'Presença ainda não confirmada'}</p></div></div>
               ) : <p className="text-muted">Novo encontro em breve.</p>}
             </Card>
           </div>

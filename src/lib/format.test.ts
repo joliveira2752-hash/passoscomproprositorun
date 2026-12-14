@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  appTodayISO, firstName, formatDate, formatDateOnly, formatDateTime, formatDuration, formatKm,
+  appTodayISO, firstName, isoToLocalInput, localInputToISO, formatDate, formatDateOnly, formatDateTime, formatDuration, formatKm,
   formatNumber, formatPace, formatTime, initials, isPaceUnusual, maskPhoneBR, paceSecondsPerKm,
   parseDecimal, toDurationSeconds,
 } from './format'
@@ -63,5 +63,13 @@ describe('textos', () => {
     expect(initials('Maria da Silva')).toBe('MS')
     expect(maskPhoneBR('66999990000')).toBe('(66) 99999-0000')
     expect(maskPhoneBR('6635440000')).toBe('(66) 3544-0000')
+  })
+})
+
+describe('fuso de Cuiabá (UTC−4)', () => {
+  it('converte hora local do formulário para UTC e volta', () => {
+    expect(localInputToISO('2026-03-09T18:30')).toBe('2026-03-09T22:30:00.000Z')
+    expect(isoToLocalInput('2026-03-09T22:30:00.000Z')).toBe('2026-03-09T18:30')
+    expect(localInputToISO('2026-03-09T23:30')).toBe('2026-03-10T03:30:00.000Z')
   })
 })

@@ -55,3 +55,8 @@ contradição, vale a opção mais restritiva em segurança).
     na auditoria. Separar revisor e autor exigiria mais de uma pessoa com a permissão.
 15. **Conquistas**: a avaliação automática (`evaluate_achievements`) entra na Fase 5; o painel já mostra o que existir.
 16. **Atalhos do painel**: só "Registrar corrida" e "Ver ranking" nesta fase; agenda e desafios aparecem quando existirem.
+
+17. **Evento em andamento ainda é "próximo"**: sem término informado, o evento permanece em "Próximos" até 3 h após o início.
+18. **Imagem do evento**: não incluída nesta fase (a imagem de evento público depende da galeria/site público, Fases 6–7).
+19. **Responsável do evento**: preenchido com quem cria; seleção de outro responsável fica para a Fase 7 (configurações).
+20. **Visibilidade "público"**: já gravada no evento; a exibição no site público (sem login) entra na Fase 7 via função própria, sem dados pessoais.
