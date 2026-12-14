@@ -71,3 +71,5 @@ contradição, vale a opção mais restritiva em segurança).
     que recusava latitudes negativas no formulário de evento.
 
 26. **Mural e galeria (Fase 6):** publicações de integrantes e comentários vêm **desativados** e só um usuário com `settings.manage` liga (`set_community_features`). O banco força autor, visibilidade `members` e status; foto pública exige confirmação de consentimento e cópia em `public-media`. Moderar exige motivo e avisa o autor.
+
+27. **Site público e dashboard (Fase 7):** dados públicos saem só de RPCs (`get_public_*`), sem telefone/e-mail. Ranking e lista de integrantes públicos vêm desligados e só mostram quem optou por perfil público. Fotos públicas exigem consentimento e cópia em `public-media`. Configurações via `update_settings` (lista fechada de campos, auditada).

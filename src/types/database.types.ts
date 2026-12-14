@@ -1142,6 +1142,7 @@ export type Database = {
       current_app_role: { Args: never; Returns: string }
       finish_challenge: { Args: { p_id: string }; Returns: number }
       get_activity_revisions: { Args: { p_activity_id: string }; Returns: { id: string | null; previous_values: Json | null; new_values: Json | null; reason: string | null; changed_by_name: string | null; changed_at: string | null }[] }
+      get_admin_dashboard: { Args: never; Returns: Json }
       get_challenge_progress: { Args: { p_id: string }; Returns: Json }
       get_event_attendees: { Args: { p_event_id: string }; Returns: { id: string | null; full_name: string | null; avatar_path: string | null }[] }
       get_event_roster: { Args: { p_event_id: string; p_search?: string }; Returns: { member_id: string | null; full_name: string | null; avatar_path: string | null; confirmation_status: string | null; attendance_status: string | null; in_roster: boolean | null }[] }
@@ -1150,6 +1151,12 @@ export type Database = {
       get_my_achievements: { Args: never; Returns: { id: string | null; title: string | null; description: string | null; achievement_type: string | null; threshold: number | null; current_value: number | null; unlocked_at: string | null }[] }
       get_my_permissions: { Args: never; Returns: string[] }
       get_my_profile: { Args: never; Returns: Database["public"]["Tables"]["profiles"]["Row"][] }
+      get_public_achievements: { Args: never; Returns: { id: string | null; title: string | null; description: string | null; achievement_type: string | null; threshold: number | null; holders: number | null }[] }
+      get_public_events: { Args: { p_scope?: string; p_limit?: number }; Returns: { id: string | null; title: string | null; description: string | null; starts_at: string | null; ends_at: string | null; location: string | null; address: string | null; planned_distance_km: number | null; event_type: string | null; status: string | null }[] }
+      get_public_gallery: { Args: { p_limit?: number }; Returns: { id: string | null; title: string | null; public_path: string | null; album_title: string | null; album_id: string | null }[] }
+      get_public_members: { Args: { p_limit?: number }; Returns: { full_name: string | null; avatar_path: string | null; joined_year: number | null }[] }
+      get_public_overview: { Args: never; Returns: Json }
+      get_public_ranking: { Args: { p_period?: string }; Returns: { rank_position: number | null; full_name: string | null; metric_value: number | null }[] }
       get_public_settings: { Args: never; Returns: Json }
       get_ranking: { Args: { p_category?: string; p_period?: string; p_year?: number; p_month?: number }; Returns: { rank_position: number | null; user_id: string | null; full_name: string | null; avatar_path: string | null; metric_value: number | null; is_me: boolean | null; hidden_self: boolean | null }[] }
       grant_permission: { Args: { p_user_id: string; p_permission: string }; Returns: undefined }
@@ -1185,6 +1192,7 @@ export type Database = {
       storage_owner_segment: { Args: { p_name: string; p_position?: number }; Returns: string }
       suspend_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
       transfer_ownership: { Args: { p_new_owner: string; p_confirmation: string }; Returns: undefined }
+      update_settings: { Args: { p_values: Json }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

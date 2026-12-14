@@ -13,9 +13,10 @@ function lazyNamed<M extends Record<string, ComponentType>>(loader: () => Promis
   return lazy(() => loader().then((m) => ({ default: m[name] as ComponentType })))
 }
 
-const pub = () => import('@/pages/public/placeholders')
+const pub = () => import('@/pages/public/PublicPages')
 const memWall = () => import('@/pages/member/WallPage')
-const adm = () => import('@/pages/admin/placeholders')
+const admDash = () => import('@/pages/admin/AdminDashboardPage')
+const admSettings = () => import('@/pages/admin/SettingsPage')
 const admGallery = () => import('@/pages/admin/GalleryAdminPage')
 const admPosts = () => import('@/pages/admin/PostsAdminPage')
 
@@ -73,7 +74,7 @@ const M = {
   Profile: lazyNamed(memProfile, 'ProfilePage'),
 }
 const A = {
-  Dashboard: lazyNamed(adm, 'AdminDashboardPage'),
+  Dashboard: lazyNamed(admDash, 'AdminDashboardPage'),
   Requests: lazyNamed(admReq, 'RequestsPage'),
   Members: lazyNamed(admMem, 'MembersAdminPage'),
   Admins: lazyNamed(admAdm, 'AdminsPage'),
@@ -85,7 +86,7 @@ const A = {
   Gallery: lazyNamed(admGallery, 'GalleryAdminPage'),
   Posts: lazyNamed(admPosts, 'PostsAdminPage'),
   Audit: lazyNamed(admAudit, 'AuditPage'),
-  Settings: lazyNamed(adm, 'SettingsPage'),
+  Settings: lazyNamed(admSettings, 'SettingsPage'),
 }
 
 function Page({ C }: { C: ComponentType }) {

@@ -1,7 +1,27 @@
 import { ArrowDown, HeartHandshake, HeartPulse, Mountain, Users } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { BrandLogo } from '@/components/Brand'
 import { ButtonLink, buttonClasses } from '@/components/ui'
 import { COMMUNITY } from '@/lib/constants'
+import { isSupabaseConfigured } from '@/lib/supabase'
+import { formatLongDate, formatTime } from '@/lib/format'
+import { getPublicOverview } from '@/services/public'
+
+function NextEvent() {
+  const q = useQuery({ queryKey: ['public-overview'], queryFn: getPublicOverview, enabled: isSupabaseConfigured })
+  const e = q.data?.next_event
+  return (
+    <section className="border-t border-border py-12">
+      <div className="container-page">
+        <p className="eyebrow">Próximo encontro</p>
+        {e ? (
+          <div className="mt-3"><h2 className="text-3xl">{e.title}</h2><p className="text-muted">{formatLongDate(e.starts_at)} · {formatTime(e.starts_at)} · {e.location}</p></div>
+        ) : <h2 className="mt-3 text-3xl">Novo encontro em breve</h2>}
+        <ButtonLink to="/agenda" variant="outline" className="mt-4">Ver agenda</ButtonLink>
+      </div>
+    </section>
+  )
+}
 
 const VALUES = [
   { icon: HeartHandshake, title: 'Amizade', text: 'Laços que começam no treino e seguem para a vida.' },
@@ -66,6 +86,8 @@ export function HomePage() {
           </ul>
         </div>
       </section>
+
+      <NextEvent />
 
       {/* Convite */}
       <section className="border-t border-border">
