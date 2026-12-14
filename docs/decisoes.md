@@ -69,3 +69,5 @@ contradição, vale a opção mais restritiva em segurança).
 24. **Aviso de meta coletiva atingida** (`challenge_goal_reached`) não é enviado nesta fase; a conclusão notifica ao encerrar.
 25. **Coordenadas** aceitam sinal e não tratam o ponto como separador de milhar (`parseSignedDecimal`) — corrige erro da Fase 4,
     que recusava latitudes negativas no formulário de evento.
+
+26. **Mural e galeria (Fase 6):** publicações de integrantes e comentários vêm **desativados** e só um usuário com `settings.manage` liga (`set_community_features`). O banco força autor, visibilidade `members` e status; foto pública exige confirmação de consentimento e cópia em `public-media`. Moderar exige motivo e avisa o autor.

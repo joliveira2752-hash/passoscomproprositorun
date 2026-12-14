@@ -1014,6 +1014,7 @@ export type Database = {
           moderation_reason: string | null
           created_at: string
           updated_at: string
+          photo_consent_confirmed: boolean
         }
         Insert: {
           id?: string
@@ -1027,6 +1028,7 @@ export type Database = {
           moderation_reason?: string | null
           created_at?: string
           updated_at?: string
+          photo_consent_confirmed?: boolean
         }
         Update: {
           id?: string
@@ -1040,6 +1042,7 @@ export type Database = {
           moderation_reason?: string | null
           created_at?: string
           updated_at?: string
+          photo_consent_confirmed?: boolean
         }
         Relationships: [
           {
@@ -1142,6 +1145,7 @@ export type Database = {
       get_challenge_progress: { Args: { p_id: string }; Returns: Json }
       get_event_attendees: { Args: { p_event_id: string }; Returns: { id: string | null; full_name: string | null; avatar_path: string | null }[] }
       get_event_roster: { Args: { p_event_id: string; p_search?: string }; Returns: { member_id: string | null; full_name: string | null; avatar_path: string | null; confirmation_status: string | null; attendance_status: string | null; in_roster: boolean | null }[] }
+      get_feature_flags: { Args: never; Returns: Json }
       get_member_dashboard: { Args: never; Returns: Json }
       get_my_achievements: { Args: never; Returns: { id: string | null; title: string | null; description: string | null; achievement_type: string | null; threshold: number | null; current_value: number | null; unlocked_at: string | null }[] }
       get_my_permissions: { Args: never; Returns: string[] }
@@ -1157,18 +1161,26 @@ export type Database = {
       list_achievement_holders: { Args: { p_achievement_id: string }; Returns: { member_id: string | null; full_name: string | null; avatar_path: string | null; unlocked_at: string | null; revoked_at: string | null; revoked_reason: string | null }[] }
       list_audit_logs: { Args: { p_actor?: string; p_action?: string; p_entity_type?: string; p_from?: string; p_to?: string; p_limit?: number; p_offset?: number }; Returns: { id: string | null; actor_id: string | null; actor_name: string | null; action: string | null; entity_type: string | null; entity_id: string | null; entity_name: string | null; details: Json | null; created_at: string | null; total_count: number | null }[] }
       list_challenges: { Args: { p_status?: string }; Returns: { id: string | null; title: string | null; description: string | null; goal_type: string | null; goal_value: number | null; start_date: string | null; end_date: string | null; requires_enrollment: boolean | null; status: string | null; participants_count: number | null; progress: number | null; percent: number | null; days_left: number | null; joined: boolean | null }[] }
+      list_comments: { Args: { p_post_id: string }; Returns: { id: string | null; author_id: string | null; author_name: string | null; author_avatar: string | null; content: string | null; status: string | null; created_at: string | null; mine: boolean | null }[] }
       list_events: { Args: { p_scope?: string; p_limit?: number; p_offset?: number }; Returns: { id: string | null; title: string | null; description: string | null; instructions: string | null; starts_at: string | null; ends_at: string | null; location: string | null; address: string | null; latitude: number | null; longitude: number | null; planned_distance_km: number | null; event_type: string | null; capacity: number | null; visibility: string | null; organizer_name: string | null; status: string | null; cancel_reason: string | null; confirmed_count: number | null; my_confirmation: string | null; my_attendance: string | null; total_count: number | null }[] }
+      list_posts: { Args: { p_type?: string; p_scope?: string; p_limit?: number; p_offset?: number }; Returns: { id: string | null; author_id: string | null; author_name: string | null; author_avatar: string | null; title: string | null; content: string | null; image_path: string | null; post_type: string | null; visibility: string | null; status: string | null; moderation_reason: string | null; created_at: string | null; comments_count: number | null; open_reports: number | null; total_count: number | null }[] }
+      list_reports: { Args: { p_status?: string }; Returns: { id: string | null; post_id: string | null; comment_id: string | null; target_type: string | null; excerpt: string | null; target_status: string | null; reporter_name: string | null; reason: string | null; status: string | null; created_at: string | null }[] }
       mark_attendance: { Args: { p_event_id: string; p_member_id: string; p_status: string }; Returns: undefined }
       mark_confirmed_present: { Args: { p_event_id: string }; Returns: number }
+      moderate_comment: { Args: { p_id: string; p_status: string; p_reason?: string }; Returns: undefined }
+      moderate_post: { Args: { p_id: string; p_status: string; p_reason?: string }; Returns: undefined }
       permission_list: { Args: never; Returns: string[] }
       reactivate_member: { Args: { p_user_id: string }; Returns: undefined }
       reapply_membership: { Args: { p_message?: string }; Returns: undefined }
       reject_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
+      report_content: { Args: { p_post_id?: string; p_comment_id?: string; p_reason?: string }; Returns: undefined }
+      resolve_report: { Args: { p_id: string }; Returns: undefined }
       review_activity: { Args: { p_activity_id: string; p_approve: boolean; p_reason?: string }; Returns: undefined }
       revoke_achievement: { Args: { p_member_id: string; p_achievement_id: string; p_reason: string }; Returns: undefined }
       revoke_permission: { Args: { p_user_id: string; p_permission: string }; Returns: undefined }
       role_rank: { Args: { p_role: string }; Returns: number }
       search_members_for_activity: { Args: { p_search?: string }; Returns: { id: string | null; full_name: string | null; avatar_path: string | null }[] }
+      set_community_features: { Args: { p_member_posts: boolean; p_comments: boolean }; Returns: undefined }
       set_member_role: { Args: { p_user_id: string; p_role: string }; Returns: undefined }
       storage_owner_segment: { Args: { p_name: string; p_position?: number }; Returns: string }
       suspend_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }

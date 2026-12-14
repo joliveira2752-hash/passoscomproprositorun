@@ -1,4 +1,0 @@
-import { SectionPlaceholder } from '@/components/SectionPlaceholder'
-
-/** Páginas da área do integrante que ganham conteúdo nas próximas fases. */
-export const WallPage = () => <SectionPlaceholder title="Mural" />

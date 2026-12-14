@@ -14,8 +14,10 @@ function lazyNamed<M extends Record<string, ComponentType>>(loader: () => Promis
 }
 
 const pub = () => import('@/pages/public/placeholders')
-const mem = () => import('@/pages/member/placeholders')
+const memWall = () => import('@/pages/member/WallPage')
 const adm = () => import('@/pages/admin/placeholders')
+const admGallery = () => import('@/pages/admin/GalleryAdminPage')
+const admPosts = () => import('@/pages/admin/PostsAdminPage')
 
 const auth = () => import('@/pages/auth/LoginPage')
 const signup = () => import('@/pages/auth/SignUpPage')
@@ -66,7 +68,7 @@ const M = {
   Ranking: lazyNamed(memRank, 'MemberRankingPage'),
   Challenges: lazyNamed(memChall, 'MemberChallengesPage'),
   Achievements: lazyNamed(memAch, 'MemberAchievementsPage'),
-  Wall: lazyNamed(mem, 'WallPage'),
+  Wall: lazyNamed(memWall, 'WallPage'),
   Notifications: lazyNamed(memNotif, 'NotificationsPage'),
   Profile: lazyNamed(memProfile, 'ProfilePage'),
 }
@@ -80,8 +82,8 @@ const A = {
   Challenges: lazyNamed(admChall, 'ChallengesAdminPage'),
   Achievements: lazyNamed(admAch, 'AchievementsAdminPage'),
   Ranking: lazyNamed(admRank, 'RankingAdminPage'),
-  Gallery: lazyNamed(adm, 'GalleryAdminPage'),
-  Posts: lazyNamed(adm, 'PostsAdminPage'),
+  Gallery: lazyNamed(admGallery, 'GalleryAdminPage'),
+  Posts: lazyNamed(admPosts, 'PostsAdminPage'),
   Audit: lazyNamed(admAudit, 'AuditPage'),
   Settings: lazyNamed(adm, 'SettingsPage'),
 }
