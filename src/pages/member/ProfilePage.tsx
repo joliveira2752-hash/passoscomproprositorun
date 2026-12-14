@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueryClient } from '@tanstack/react-query'
 import { Camera } from 'lucide-react'
 import { Button, Card, Checkbox, Input, PageHeader, Textarea, useToast } from '@/components/ui'
+import { PrivacyCard } from '@/components/PrivacyCard'
 import { MemberAvatar } from '@/components/MemberAvatar'
 import { RoleBadge } from '@/components/StatusBadges'
 import { useAuth } from '@/hooks/useAuth'
@@ -84,6 +85,7 @@ export function ProfilePage() {
         </Card>
         <Button type="submit" size="lg" loading={isSubmitting} disabled={!isDirty}>Salvar alterações</Button>
       </form>
+      <PrivacyCard />
     </div>
   )
 }

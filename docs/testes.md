@@ -98,3 +98,10 @@ Checklist com Supabase real:
 - [ ] Aprovar 5 km acumulados → "Primeiros 5 km" + notificação; corrigir para menos não remove
 - [ ] Revogar conquista com motivo → aparece na auditoria e não volta sozinha
 - [ ] Agendar `finish_due_challenges()` no pg_cron (ver `docs/instalacao.md`)
+
+## Checklist final com Supabase real (fazer uma vez)
+1. Rodar `supabase/setup_completo.sql` no SQL Editor (inclui as migrações 0001–0014).
+2. Criar a conta, confirmar o e-mail e promover a owner (SQL em `docs/instalacao.md`).
+3. Em Configurações: preencher termos e privacidade; em Publicações > Participação: ligar mural/comentários se desejado.
+4. Testar: registrar atividade → aprovar → ranking; criar evento público → aparece em /agenda sem login; enviar foto, publicar como pública com consentimento → aparece em /galeria.
+5. Perfil → Baixar meus dados e Pedir exclusão.

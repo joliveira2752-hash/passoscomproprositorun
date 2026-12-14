@@ -1140,6 +1140,7 @@ export type Database = {
       correct_activity: { Args: { p_activity_id: string; p_reason: string; p_activity_date?: string; p_distance_km?: number; p_duration_seconds?: number; p_activity_type?: string; p_notes?: string }; Returns: undefined }
       create_activity: { Args: { p_client_request_id: string; p_activity_date: string; p_distance_km: number; p_duration_seconds: number; p_activity_type: string; p_member_id?: string; p_event_id?: string; p_notes?: string; p_image_path?: string; p_confirm_duplicate?: boolean; p_approve?: boolean }; Returns: Json }
       current_app_role: { Args: never; Returns: string }
+      export_my_data: { Args: never; Returns: Json }
       finish_challenge: { Args: { p_id: string }; Returns: number }
       get_activity_revisions: { Args: { p_activity_id: string }; Returns: { id: string | null; previous_values: Json | null; new_values: Json | null; reason: string | null; changed_by_name: string | null; changed_at: string | null }[] }
       get_admin_dashboard: { Args: never; Returns: Json }
@@ -1181,6 +1182,7 @@ export type Database = {
       reapply_membership: { Args: { p_message?: string }; Returns: undefined }
       reject_member: { Args: { p_user_id: string; p_reason: string }; Returns: undefined }
       report_content: { Args: { p_post_id?: string; p_comment_id?: string; p_reason?: string }; Returns: undefined }
+      request_account_deletion: { Args: { p_reason?: string }; Returns: undefined }
       resolve_report: { Args: { p_id: string }; Returns: undefined }
       review_activity: { Args: { p_activity_id: string; p_approve: boolean; p_reason?: string }; Returns: undefined }
       revoke_achievement: { Args: { p_member_id: string; p_achievement_id: string; p_reason: string }; Returns: undefined }

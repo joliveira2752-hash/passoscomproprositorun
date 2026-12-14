@@ -101,3 +101,14 @@ export async function uploadAvatar(userId: string, file: Blob): Promise<string> 
   if (updateError) throw updateError
   return path
 }
+
+// --- LGPD ---------------------------------------------------------------------------
+export async function exportMyData(): Promise<string> {
+  const { data, error } = await requireSupabase().rpc('export_my_data')
+  if (error) throw error
+  return JSON.stringify(data, null, 2)
+}
+export async function requestAccountDeletion(reason: string): Promise<void> {
+  const { error } = await requireSupabase().rpc('request_account_deletion', { p_reason: reason || undefined })
+  if (error) throw error
+}

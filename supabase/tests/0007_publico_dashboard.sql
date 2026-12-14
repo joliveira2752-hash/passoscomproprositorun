@@ -49,4 +49,12 @@ select tests.ok((select full_name from public.get_public_members()) = 'Ana Públ
 select tests.ok((select count(*) from public.get_public_gallery()) = 0, 'sem fotos públicas, lista vazia');
 select tests.ok((select count(*) from public.get_public_achievements()) >= 1, 'catálogo de conquistas público');
 select tests.logout();
+select tests.login('bob');
+select tests.ok((public.export_my_data()->'profile'->>'full_name') = 'Bob Privado', 'exporta só os próprios dados');
+select public.request_account_deletion('quero sair');
+select tests.throws($$select public.request_account_deletion('de novo')$$, 'pedido duplicado recusado', 'P0001');
+select tests.logout();
+select tests.login_anon();
+select tests.throws($$select public.export_my_data()$$, 'anônimo não exporta');
+select tests.logout();
 rollback;
