@@ -1,0 +1,68 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource/barlow-condensed/500.css';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html {
+    @apply bg-bg text-text antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply min-h-dvh bg-bg font-sans text-[15px] leading-relaxed text-text;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display font-semibold uppercase tracking-display;
+  }
+  ::selection {
+    @apply bg-gold text-bg;
+  }
+  :focus-visible {
+    @apply outline outline-2 outline-offset-2 outline-gold;
+  }
+  /* Algarismos tabulares em indicadores e tabelas */
+  .tabular, table {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Transições curtas; respeita quem prefere menos movimento */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  html { scroll-behavior: smooth; }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8;
+  }
+  .eyebrow {
+    @apply font-display text-xs font-semibold uppercase tracking-[0.18em] text-gold;
+  }
+  /* Composição sóbria usada enquanto não houver fotos reais da comunidade */
+  .brand-backdrop {
+    background-color: #080808;
+    background-image:
+      radial-gradient(ellipse 60% 50% at 50% 0%, rgba(214, 168, 60, 0.10), transparent 70%),
+      repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 22px);
+  }
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* A logo tem fundo preto puro; "lighten" a funde ao fundo #080808. */
+  .logo-blend {
+    mix-blend-mode: lighten;
+  }
+}
