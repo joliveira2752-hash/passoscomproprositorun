@@ -17,7 +17,7 @@ import { translateError } from '@/lib/errors'
 import { isoToLocalInput } from '@/lib/format'
 import { eventSchema, type EventFormValues } from '@/lib/schemas'
 import {
-  cancelEvent, completeEvent, createEvent, getEventRoster, listEvents, markAllConfirmedPresent, markAttendance, updateEvent,
+  cancelEvent, completeEvent, createEvent, getEventAttendees, getEventRoster, listEvents, markAllConfirmedPresent, markAttendance, updateEvent,
   type EventRow, type EventScope,
 } from '@/services/events'
 
@@ -82,6 +82,19 @@ function EventForm({ open, editing, onClose, onDone }: { open: boolean; editing:
   )
 }
 
+function Confirmed({ event, onClose }: { event: EventRow | null; onClose: () => void }) {
+  const q = useQuery({ queryKey: ['event-attendees', event?.id], queryFn: () => getEventAttendees(event!.id!), enabled: Boolean(event) })
+  return (
+    <Modal open={Boolean(event)} onClose={onClose} title="Quem confirmou" description={event?.title}>
+      {q.isLoading ? <Skeleton className="h-24" /> : q.error ? <ErrorState message={translateError(q.error)} onRetry={() => q.refetch()} /> : q.data?.length === 0 ? <p className="text-muted">Ninguém confirmou ainda.</p> : (
+        <ul className="space-y-2">{q.data?.map((a) => (
+          <li key={a.id} className="flex items-center gap-3"><MemberAvatar name={a.full_name} path={a.avatar_path} size="sm" />{a.full_name}</li>
+        ))}</ul>
+      )}
+    </Modal>
+  )
+}
+
 function Roster({ event, onClose }: { event: EventRow | null; onClose: () => void }) {
   const toast = useToast()
   const qc = useQueryClient()
@@ -139,6 +152,7 @@ export function EventsAdminPage() {
   const [canceling, setCanceling] = useState<EventRow | null>(null)
   const [completing, setCompleting] = useState<EventRow | null>(null)
   const [roster, setRoster] = useState<EventRow | null>(null)
+  const [confirmed, setConfirmed] = useState<EventRow | null>(null)
 
   const q = useQuery({ queryKey: ['events', 'admin', scope, page], queryFn: () => listEvents(scope, page, PAGE_SIZE), placeholderData: (p) => p })
   const refresh = () => { void qc.invalidateQueries({ queryKey: ['events'] }); void qc.invalidateQueries({ queryKey: ['member-dashboard'] }) }
@@ -165,6 +179,7 @@ export function EventsAdminPage() {
               </div>
               <EventDetails e={e} />
               <div className="mt-3 flex flex-wrap items-center gap-2">
+                <Button variant="secondary" onClick={() => setConfirmed(e)}>Ver confirmados ({e.confirmed_count ?? 0})</Button>
                 {canAttend && e.status !== 'canceled' && started && <Button onClick={() => setRoster(e)}>Lista de chamada</Button>}
                 {canAttend && e.status !== 'canceled' && !started && <Badge>Chamada abre no início</Badge>}
                 {canManage && live && <Button variant="secondary" onClick={() => { setEditing(e); setFormOpen(true) }}>Editar</Button>}
@@ -179,6 +194,7 @@ export function EventsAdminPage() {
 
       <EventForm open={formOpen} editing={editing} onClose={() => setFormOpen(false)} onDone={refresh} />
       <Roster event={roster} onClose={() => setRoster(null)} />
+      <Confirmed event={confirmed} onClose={() => setConfirmed(null)} />
       <ConfirmDialog open={Boolean(canceling)} onClose={() => setCanceling(null)} tone="danger" title="Cancelar evento?"
         description="Os confirmados serão notificados com o motivo. Evento cancelado não pode ser reaberto." confirmLabel="Cancelar evento"
         reason={{ label: 'Motivo do cancelamento', minLength: 3, maxLength: 500 }}
